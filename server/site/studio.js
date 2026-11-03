@@ -276,6 +276,7 @@ function renderStudioTool(tool, variant = null) {
           <div class="st-stage">
             <div class="st-device${tool.wide ? " st-device--wide" : ""}">
               <canvas class="st-canvas" id="${escapeHtml(tool.rootId)}-canvas" width="1080" height="1920" aria-label="Предпросмотр"></canvas>
+              <span class="stamp st-device__stamp" aria-hidden="true">${variant?.preset?.lang === "kk" ? "Дайын" : "Готово"}</span>
             </div>
             <div class="st-actions">
               <button type="button" class="btn btn--primary btn--full" id="${escapeHtml(tool.rootId)}-download">Скачать PNG</button>
@@ -354,7 +355,8 @@ function renderStudioTool(tool, variant = null) {
     description: page.description,
     body,
     scripts: ["/js/tools/kit.js", ...(tool.vendor || []), tool.script],
-    fonts: ";900",
+    // Картинки Студии рисуются на canvas шрифтом Inter (public/js/tools/kit.js)
+    fonts: "&family=Inter:wght@500;600;800;900",
     styles: ["/css/studio.css"],
     // Казахская страница («Сыйлық сертификаты») — lang="kk" для поисковиков
     lang: variant?.preset?.lang === "kk" ? "kk" : "ru",

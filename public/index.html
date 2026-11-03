@@ -19,11 +19,11 @@
   <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="Jazyl">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0d0c14">
+  <meta name="theme-color" content="#f6f0e6">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/css/landing.css">
   <link rel="stylesheet" href="/css/site.css">
@@ -33,85 +33,77 @@
   <!--SITE_HEADER-->
 
   <main>
-    <!-- Первый экран -->
+    <!-- Первый экран: фиолетовая афиша и талон записи -->
     <section class="hero" id="hero">
-      <div class="hero__glow" aria-hidden="true"></div>
       <div class="container hero__inner">
-        <p class="pill reveal"><span class="pill__dot"></span>Онлайн-запись для салонов Казахстана · 0 ₸ до 5 мастеров</p>
+        <div>
+          <p class="pill"><span class="pill__dot"></span>Онлайн-запись для салонов Казахстана · 0&nbsp;₸ до 5 мастеров</p>
 
-        <h1 class="hero__title reveal reveal--delay-1">
-          Хватит записывать клиентов <span class="hero__accent">в&nbsp;тетрадку</span>
-        </h1>
+          <h1 class="hero__title">
+            Хватит записывать клиентов <span class="hero__accent">в&nbsp;тетрадку</span>
+          </h1>
 
-        <p class="hero__text reveal reveal--delay-2">
-          Поставьте ссылку в Instagram или 2ГИС — клиенты сами выберут мастера и свободное время, даже ночью.
-          Мастер узнает о записи в Telegram, а вы перестанете отвечать на «а есть время завтра?».
-        </p>
+          <p class="hero__text">
+            Поставьте ссылку в Instagram или 2ГИС — клиенты сами выберут мастера и свободное время, даже ночью.
+            Мастер узнает о записи в Telegram, а вы перестанете отвечать на «а есть время завтра?».
+          </p>
 
-        <div class="hero__actions reveal reveal--delay-3">
-          <a href="/register" class="btn btn--primary btn--lg">Начать бесплатно</a>
-          <a href="#how" class="btn btn--ghost btn--lg">Как это работает →</a>
+          <div class="hero__actions">
+            <a href="/register" class="btn btn--light btn--lg">Начать бесплатно</a>
+            <a href="#how" class="btn btn--ghost btn--lg">Как это работает <span class="btn__arrow" aria-hidden="true">→</span></a>
+          </div>
+          <p class="hero__note">Без карты · настройка за 10 минут · клиенту не нужно ничего скачивать</p>
         </div>
-        <p class="hero__note reveal reveal--delay-3">Без карты · настройка за 10 минут · клиенту не нужно ничего скачивать</p>
 
-        <!-- Продукт в кадре -->
-        <div class="showcase reveal reveal--delay-4" aria-label="Пример: календарь салона, страница записи и уведомление в Telegram">
-          <div class="window">
-            <div class="window__bar">
-              <span></span><span></span><span></span>
-              <p class="window__url">bookly.kz/app · Календарь</p>
-            </div>
-            <div class="cal-demo">
-              <div class="cal-demo__head">
-                <span class="cal-demo__title">Четверг, 13 ноября</span>
-                <span class="cal-demo__tabs"><b>День</b><i>Неделя</i></span>
+        <figure class="hero__ticket" aria-label="Пример записи: клиент выбрал время сам">
+          <div class="sticker"><span><b>0 ₸</b>навсегда</span></div>
+          <!-- Записи «печатаются» по очереди (landing.js), прошлая отрывается -->
+          <div class="slips" data-slips>
+            <div class="ticket slip is-active">
+              <div class="ticket__main slip__head">
+                <span class="slip__no">Запись № 0417 · Алматы</span>
+                <span class="slip__service">Маникюр + покрытие</span>
+                <span class="slip__meta"><span>Мастер Айгерим</span><b>8 000 ₸</b></span>
               </div>
-              <div class="cal-demo__grid">
-                <div class="cal-demo__times">
-                  <span>10:00</span><span>11:00</span><span>12:00</span><span>13:00</span><span>14:00</span><span>15:00</span>
-                </div>
-                <div class="cal-demo__col">
-                  <p class="cal-demo__name">Айгерим</p>
-                  <div class="ev ev--violet" style="top:4%;height:26%"><b>Алия</b>Маникюр</div>
-                  <div class="ev ev--teal" style="top:52%;height:22%"><b>Сауле</b>Педикюр</div>
-                </div>
-                <div class="cal-demo__col">
-                  <p class="cal-demo__name">Дана</p>
-                  <div class="ev ev--coral" style="top:18%;height:18%"><b>Мадина</b>Брови</div>
-                  <div class="ev ev--violet" style="top:60%;height:30%"><b>Жанна</b>Окрашивание</div>
-                </div>
-                <div class="cal-demo__col">
-                  <p class="cal-demo__name">Ерлан</p>
-                  <div class="ev ev--amber" style="top:8%;height:16%"><b>Арман</b>Стрижка</div>
-                  <div class="ev ev--teal" style="top:34%;height:16%"><b>Тимур</b>Борода</div>
-                  <div class="ev ev--new" style="top:68%;height:16%"><b>+ Алан</b>онлайн</div>
-                </div>
+              <div class="ticket__stub slip__foot">
+                <span>
+                  <span class="slip__date">Пятница, 13 ноября</span>
+                  <span class="slip__time">15:00</span>
+                </span>
+                <span class="stamp">Записано</span>
               </div>
             </div>
-          </div>
-
-          <div class="phone">
-            <div class="phone__notch"></div>
-            <div class="phone__cover"></div>
-            <div class="phone__logo">A</div>
-            <p class="phone__name">Aura Beauty</p>
-            <p class="phone__label">Выберите мастера</p>
-            <div class="phone__masters">
-              <div class="phone__master is-selected"><i>А</i><b>Айгерим</b><span>сегодня 15:00</span></div>
-              <div class="phone__master"><i>Д</i><b>Дана</b><span>завтра 11:00</span></div>
+            <div class="ticket slip" aria-hidden="true">
+              <div class="ticket__main slip__head">
+                <span class="slip__no">Запись № 0418 · Алматы</span>
+                <span class="slip__service">Мужская стрижка + борода</span>
+                <span class="slip__meta"><span>Мастер Ерлан</span><b>7 000 ₸</b></span>
+              </div>
+              <div class="ticket__stub slip__foot">
+                <span>
+                  <span class="slip__date">Пятница, 13 ноября</span>
+                  <span class="slip__time">17:30</span>
+                </span>
+                <span class="stamp">Записано</span>
+              </div>
             </div>
-            <div class="phone__slots"><span>14:00</span><span class="is-selected">15:00</span><span>16:30</span></div>
-            <div class="phone__cta">Записаться на 15:00</div>
+            <div class="ticket slip" aria-hidden="true">
+              <div class="ticket__main slip__head">
+                <span class="slip__no">Запись № 0419 · Астана</span>
+                <span class="slip__service">Ламинирование бровей</span>
+                <span class="slip__meta"><span>Мастер Дана</span><b>9 500 ₸</b></span>
+              </div>
+              <div class="ticket__stub slip__foot">
+                <span>
+                  <span class="slip__date">Суббота, 14 ноября</span>
+                  <span class="slip__time">11:00</span>
+                </span>
+                <span class="stamp">Записано</span>
+              </div>
+            </div>
           </div>
-
-          <div class="tg">
-            <div class="tg__head"><span class="tg__logo">B</span><b>Jazyl</b><i>бот</i></div>
-            <p><b>🔔 Новая запись</b> · Aura Beauty</p>
-            <p>📅 <b>13.11 (чт), 15:00–16:30</b></p>
-            <p>💼 Маникюр · 👤 Айгерим</p>
-            <div class="tg__buttons"><span>✅ Подтвердить</span><span>❌ Отклонить</span></div>
-          </div>
-        </div>
+          <figcaption class="hero__caption">Так запись приходит мастеру: клиент выбрал время сам.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -145,27 +137,107 @@
             <p class="pain-card__problem">«Звонят, пока я стригу — не беру трубку, клиент уходит к соседям»</p>
             <p class="pain-card__solution"><span>Jazyl</span>Клиент записывается сам по ссылке, вы не отвлекаетесь от работы.</p>
           </article>
-          <article class="pain-card reveal reveal--delay-1">
+          <article class="pain-card reveal">
             <p class="pain-card__problem">«Пишут в директ в 23:00, утром уже записались в другое место»</p>
             <p class="pain-card__solution"><span>Jazyl</span>Запись работает 24/7 и показывает только реально свободное время.</p>
           </article>
-          <article class="pain-card reveal reveal--delay-2">
+          <article class="pain-card reveal">
             <p class="pain-card__problem">«Клиент не пришёл, а окно могли занять другие»</p>
             <p class="pain-card__solution"><span>Jazyl</span>Напоминание за сутки и за 2 часа, а отменить можно в один клик — время сразу освобождается.</p>
           </article>
         </div>
-
-        <ul class="stats reveal">
-          <li><b>0 ₸</b><span>до 5 мастеров, навсегда</span></li>
-          <li><b>24/7</b><span>онлайн-запись</span></li>
-          <li><b>10 мин</b><span>на настройку</span></li>
-          <li><b>0</b><span>приложений для клиента</span></li>
-        </ul>
       </div>
     </section>
 
-    <!-- Возможности -->
-    <section class="section" id="features">
+    <!-- Как это работает: один день мастера на листе в клетку -->
+    <section class="section section--paper" id="how">
+      <div class="container">
+        <div class="section__header">
+          <p class="eyebrow reveal">Как это работает</p>
+          <h2 class="section__title reveal">Один день мастера с Jazyl</h2>
+          <p class="section__subtitle reveal">Так проходит обычный день, когда запись ведётся сама.</p>
+        </div>
+
+        <div class="day">
+          <ol class="day__list">
+            <li class="day__item reveal">
+              <time class="day__time">08:50</time>
+              <div class="day__body">
+                <h3>Открыли Telegram — три новые записи за ночь</h3>
+                <p>С кнопками «Подтвердить» и «Отклонить». Ни одного пропущенного звонка.</p>
+              </div>
+            </li>
+            <li class="day__item reveal">
+              <time class="day__time">11:30</time>
+              <div class="day__body">
+                <h3>Клиентка сама перенесла визит на пятницу</h3>
+                <p>По личной ссылке, в рамках ваших правил. Время 11:30 снова открыто для записи.</p>
+              </div>
+            </li>
+            <li class="day__item reveal">
+              <time class="day__time">11:52</time>
+              <div class="day__body">
+                <h3>Время 11:30 уже заняли</h3>
+                <p>Новый клиент нашёл его сам — по ссылке из Instagram.</p>
+              </div>
+            </li>
+            <li class="day__item reveal">
+              <time class="day__time">14:00</time>
+              <div class="day__body">
+                <h3>Сауле получила напоминание за 2 часа <span class="tag">Pro</span></h3>
+                <p>Клиент не забудет про визит, а если не сможет — отменит заранее.</p>
+              </div>
+            </li>
+            <li class="day__item reveal">
+              <time class="day__time">20:00</time>
+              <div class="day__body">
+                <h3>Завтра 7 записей, все в одном календаре</h3>
+                <p>Владелец видит всех мастеров. Запись по звонку добавляется за секунды.</p>
+              </div>
+            </li>
+            <li class="day__item day__item--night reveal">
+              <time class="day__time">23:40</time>
+              <div class="day__body">
+                <h3>Алия записалась на маникюр, пока вы спали</h3>
+                <p>Запись работает круглые сутки и показывает только свободное время.</p>
+              </div>
+            </li>
+          </ol>
+
+          <aside class="day__setup reveal">
+            <div class="ticket">
+              <div class="ticket__main">
+                <p class="eyebrow">Как начать</p>
+                <h3 class="day__setup-title">Первая онлайн-запись — сегодня</h3>
+                <ol class="steps steps--stack">
+                  <li class="step">
+                    <span class="step__num">1</span>
+                    <h3>Добавьте услуги и мастеров</h3>
+                    <p>Название, длительность и цена. У каждого мастера — свои услуги и рабочие дни.</p>
+                  </li>
+                  <li class="step">
+                    <span class="step__num">2</span>
+                    <h3>Поставьте ссылку</h3>
+                    <p>В шапку Instagram, в сторис, в WhatsApp и в карточку 2ГИС.</p>
+                  </li>
+                  <li class="step">
+                    <span class="step__num">3</span>
+                    <h3>Получайте записи</h3>
+                    <p>Записи появляются в календаре, мастер получает их в Telegram. Звонков становится меньше с первого дня.</p>
+                  </li>
+                </ol>
+              </div>
+              <div class="ticket__stub">
+                <a href="/register" class="btn btn--primary btn--full">Начать бесплатно</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Возможности: как прайс — название, точки, тариф -->
+    <section class="section section--ink" id="features">
       <div class="container">
         <div class="section__header">
           <p class="eyebrow reveal">Возможности</p>
@@ -173,73 +245,47 @@
           <p class="section__subtitle reveal">У каждого мастера свои услуги и график, а владелец видит весь салон.</p>
         </div>
 
-        <div class="features__grid">
-          <article class="feature reveal">
-            <span class="feature__icon">🔗</span>
-            <h3>Страница записи в цвете салона</h3>
+        <div class="pricelist">
+          <a class="pricelist__row reveal" href="/vozmozhnosti/stranica-zapisi">
+            <h3>Страница записи в цвете салона</h3><span class="pricelist__leader" aria-hidden="true"></span><span class="pricelist__plan">Free</span>
             <p>Ссылка для Instagram, WhatsApp и 2ГИС. Логотип, адрес, услуги с ценами — клиент записывается за минуту.</p>
-          </article>
-          <article class="feature reveal reveal--delay-1">
-            <span class="feature__icon">⚡</span>
-            <h3>«Ближайшее свободное время»</h3>
+          </a>
+          <div class="pricelist__row reveal">
+            <h3>«Ближайшее свободное время»</h3><span class="pricelist__leader" aria-hidden="true"></span><span class="pricelist__plan">Free</span>
             <p>Клиент сразу видит, к какому мастеру можно попасть быстрее, — и не уходит искать дальше.</p>
-          </article>
-          <article class="feature reveal reveal--delay-2">
-            <span class="feature__icon">✈️</span>
-            <h3>Мастер узнаёт в Telegram</h3>
+          </div>
+          <a class="pricelist__row reveal" href="/vozmozhnosti/telegram">
+            <h3>Мастер узнаёт в Telegram</h3><span class="pricelist__leader" aria-hidden="true"></span><span class="pricelist__plan">Free</span>
             <p>Новые записи, переносы и отмены — мастеру в Telegram, с кнопками «Подтвердить» и «Отклонить».</p>
-          </article>
-          <article class="feature reveal">
-            <span class="feature__icon">🔁</span>
-            <h3>Клиент сам переносит и отменяет</h3>
+          </a>
+          <a class="pricelist__row reveal" href="/vozmozhnosti/perenos-otmena">
+            <h3>Клиент сам переносит и отменяет</h3><span class="pricelist__leader" aria-hidden="true"></span><span class="pricelist__plan">Free</span>
             <p>По личной ссылке или в боте. Вы задаёте срок — например, не позже чем за 2 часа до визита.</p>
-          </article>
-          <article class="feature reveal reveal--delay-1">
-            <span class="feature__icon">🛡️</span>
-            <h3>Защита от фейковых записей</h3>
+          </a>
+          <a class="pricelist__row reveal" href="/vozmozhnosti/zashchita">
+            <h3>Защита от фейковых записей</h3><span class="pricelist__leader" aria-hidden="true"></span><span class="pricelist__plan">Free</span>
             <p>Подтверждение номера через Telegram, не больше 2 записей на номер и чёрный список.</p>
-          </article>
-          <article class="feature reveal reveal--delay-2">
-            <span class="feature__icon">🗓️</span>
-            <h3>Календарь всего салона</h3>
+          </a>
+          <a class="pricelist__row reveal" href="/vozmozhnosti/kalendar">
+            <h3>Календарь всего салона</h3><span class="pricelist__leader" aria-hidden="true"></span><span class="pricelist__plan">Free</span>
             <p>Все мастера на одном экране. Нажали на свободное время — запись по звонку добавлена за секунды.</p>
-          </article>
+          </a>
+          <a class="pricelist__row reveal" href="/vozmozhnosti/napominaniya">
+            <h3>Напоминания клиентам</h3><span class="pricelist__leader" aria-hidden="true"></span><span class="pricelist__plan pricelist__plan--pro">Pro</span>
+            <p>В Telegram за сутки и за 2 часа</p>
+          </a>
+          <a class="pricelist__row reveal" href="/vozmozhnosti/klienty-analitika">
+            <h3>Клиенты и аналитика</h3><span class="pricelist__leader" aria-hidden="true"></span><span class="pricelist__plan pricelist__plan--pro">Pro</span>
+            <p>Кто давно не приходил и сколько заработали</p>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Как это работает -->
-    <section class="section" id="how">
-      <div class="container">
-        <div class="section__header">
-          <p class="eyebrow reveal">Как это работает</p>
-          <h2 class="section__title reveal">Первая онлайн-запись — сегодня</h2>
-        </div>
-
-        <ol class="steps">
-          <li class="step reveal">
-            <span class="step__num">1</span>
-            <h3>Добавьте услуги и мастеров</h3>
-            <p>Название, длительность и цена. У каждого мастера — свои услуги и рабочие дни.</p>
-          </li>
-          <li class="step reveal reveal--delay-1">
-            <span class="step__num">2</span>
-            <h3>Поставьте ссылку</h3>
-            <p>В шапку Instagram, в сторис, в WhatsApp и в карточку 2ГИС.</p>
-          </li>
-          <li class="step reveal reveal--delay-2">
-            <span class="step__num">3</span>
-            <h3>Получайте записи</h3>
-            <p>Записи появляются в календаре, мастер получает их в Telegram. Звонков становится меньше с первого дня.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Цены -->
 <!--STUDIO_SECTION-->
 
-    <section class="section" id="pricing">
+    <!-- Цены: два талона -->
+    <section class="section section--mint" id="pricing">
       <div class="container">
         <div class="section__header">
           <p class="eyebrow reveal">Цены</p>
@@ -248,38 +294,46 @@
         </div>
 
         <div class="pricing">
-          <article class="price-card reveal">
-            <h3 class="price-card__name">Free</h3>
-            <p class="price-card__desc">Для мастеров и небольших салонов</p>
-            <p class="price-card__price"><b>0 ₸</b><span>навсегда</span></p>
-            <ul class="price-card__list">
-              <li>До 5 активных мастеров</li>
-              <li>Записи без лимита</li>
-              <li>Страница записи в цвете салона</li>
-              <li>Календарь, графики, записи по звонку</li>
-              <li>Уведомления мастерам в Telegram</li>
-              <li>Клиент сам переносит и отменяет</li>
-              <li>Защита от фейковых записей</li>
-              <li>Предоплата через Kaspi</li>
-              <li class="is-muted">Небольшая подпись Jazyl на странице записи</li>
-            </ul>
-            <a href="/register" class="btn btn--ghost btn--full">Начать бесплатно</a>
+          <article class="ticket price-card reveal">
+            <div class="ticket__main">
+              <h3 class="price-card__name">Free</h3>
+              <p class="price-card__desc">Для мастеров и небольших салонов</p>
+              <ul class="price-card__list">
+                <li>До 5 активных мастеров</li>
+                <li>Записи без лимита</li>
+                <li>Страница записи в цвете салона</li>
+                <li>Календарь, графики, записи по звонку</li>
+                <li>Уведомления мастерам в Telegram</li>
+                <li>Клиент сам переносит и отменяет</li>
+                <li>Защита от фейковых записей</li>
+                <li>Предоплата через Kaspi</li>
+                <li class="is-muted">Небольшая подпись Jazyl на странице записи</li>
+              </ul>
+            </div>
+            <div class="ticket__stub">
+              <p class="price-card__price"><b>0 ₸</b><span>навсегда</span></p>
+              <a href="/register" class="btn btn--light btn--full">Начать бесплатно</a>
+            </div>
           </article>
 
-          <article class="price-card price-card--pro reveal reveal--delay-1">
-            <span class="price-card__badge">14 дней бесплатно</span>
-            <h3 class="price-card__name">Pro</h3>
-            <p class="price-card__desc">Для салонов, которым нужно больше</p>
-            <p class="price-card__price"><b>6 990 ₸</b><span>в месяц</span></p>
-            <ul class="price-card__list">
-              <li>Всё из Free</li>
-              <li>Мастеров без лимита</li>
-              <li>Напоминания клиентам в Telegram за сутки и за 2 часа</li>
-              <li>Без подписи Jazyl</li>
-              <li>База клиентов и аналитика</li>
-            </ul>
-            <a href="/register" class="btn btn--primary btn--full">Попробовать Pro бесплатно</a>
-            <p class="price-card__note">Оплата переводом через Kaspi. Закончится Pro — вернётесь на Free, данные сохранятся.</p>
+          <article class="ticket price-card price-card--pro reveal">
+            <span class="stamp price-card__badge">14 дней бесплатно</span>
+            <div class="ticket__main">
+              <h3 class="price-card__name">Pro</h3>
+              <p class="price-card__desc">Для салонов, которым нужно больше</p>
+              <ul class="price-card__list">
+                <li>Всё из Free</li>
+                <li>Мастеров без лимита</li>
+                <li>Напоминания клиентам в Telegram за сутки и за 2 часа</li>
+                <li>Без подписи Jazyl</li>
+                <li>База клиентов и аналитика</li>
+              </ul>
+            </div>
+            <div class="ticket__stub">
+              <p class="price-card__price"><b>6 990 ₸</b><span>в месяц</span></p>
+              <a href="/register" class="btn btn--light btn--full">Попробовать Pro бесплатно</a>
+              <p class="price-card__note">Оплата переводом через Kaspi. Закончится Pro — вернётесь на Free, данные сохранятся.</p>
+            </div>
           </article>
         </div>
       </div>

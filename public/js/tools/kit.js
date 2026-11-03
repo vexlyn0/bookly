@@ -402,6 +402,9 @@ window.JazylToolKit = (() => {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
+      // На превью ставится штамп «Готово», кнопка на пару секунд говорит «Скачано ✓»
+      replay(canvas.closest(".st-device"), "is-done");
+      flash(download, "Скачано ✓");
     });
 
     if (share && navigator.canShare && navigator.canShare({ files: [new File([new Blob()], "x.png", { type: "image/png" })] })) {
@@ -418,20 +421,46 @@ window.JazylToolKit = (() => {
     }
 
     if (copy) {
-      const label = copy.textContent;
       copy.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(text());
-          copy.textContent = "Скопировано ✓";
-          setTimeout(() => {
-            copy.textContent = label;
-          }, 1800);
+          flash(copy, "Скопировано ✓");
         } catch {
           window.prompt("Скопируйте текст:", text());
         }
       });
     }
   }
+
+  /** Перезапустить CSS-анимацию: снять класс, дать браузеру заметить, поставить снова. */
+  function replay(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  /** Кнопка на 1,8 с меняет подпись («Скачано ✓») и подпрыгивает (.is-done в studio.css). */
+  function flash(button, done) {
+    if (!button.dataset.label) button.dataset.label = button.textContent;
+    clearTimeout(Number(button.dataset.timer));
+    button.textContent = done;
+    replay(button, "is-done");
+    button.dataset.timer = String(
+      setTimeout(() => {
+        button.textContent = button.dataset.label;
+        button.classList.remove("is-done");
+      }, 1800)
+    );
+  }
+
+  // Сменили шаблон, палитру или формат — телефон с превью «подпрыгивает».
+  // Один обработчик на страницу: кнопки рисуют сами скрипты редакторов.
+  // Класс не снимаем после анимации: иначе заново проиграется въезд телефона (device-in).
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-template], [data-style], .st-seg button")) return;
+    replay(document.querySelector(".st-device"), "is-bump");
+  });
 
   /** Сохранение в браузере (только на этом устройстве). Ошибки молча пропускаем. */
   function storage(key) {

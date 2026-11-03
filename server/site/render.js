@@ -17,7 +17,7 @@ const LOGO_MARK =
   '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
   '<rect x="4" y="5.5" width="16" height="14.5" rx="3.5" stroke="currentColor" stroke-width="2"/>' +
   '<path d="M8.5 3.5v3.5M15.5 3.5v3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
-  '<path d="M8.5 13.2l2.6 2.6 4.6-5.2" stroke="#F0997B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<path class="logo__check" pathLength="1" d="M8.5 13.2l2.6 2.6 4.6-5.2" stroke="#F0997B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
   "</svg>";
 
 const CHEVRON =
@@ -90,8 +90,8 @@ function renderHeader(currentPath = "/") {
 
       <div class="header__actions">
         <a href="/login" class="btn btn--ghost btn--sm header__login" data-guest>Войти</a>
-        <a href="/register" class="btn btn--light btn--sm" data-guest>Начать бесплатно</a>
-        <a href="/app" class="btn btn--light btn--sm" data-user hidden>Мой кабинет →</a>
+        <a href="/register" class="btn btn--primary btn--sm" data-guest>Начать бесплатно</a>
+        <a href="/app" class="btn btn--primary btn--sm" data-user hidden>Мой кабинет →</a>
       </div>
 
       <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav">
@@ -256,6 +256,7 @@ function renderHome(html) {
 
 const DEFAULT_IMAGE = { src: "/og-image.png", width: 1200, height: 630 };
 
+/** fonts — дополнительные семейства Google Fonts, например "&family=Inter:wght@800". */
 function renderPage({ path, title, description, body, scripts = [], fonts = "", styles = [], lang = "ru", schema = [], image = DEFAULT_IMAGE }) {
   return versionAssets(`<!DOCTYPE html>
 <html lang="${lang}">
@@ -279,11 +280,11 @@ function renderPage({ path, title, description, body, scripts = [], fonts = "", 
   <meta property="og:image:height" content="${image.height}">
   <meta property="og:site_name" content="Jazyl">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0d0c14">
+  <meta name="theme-color" content="#f6f0e6">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800${fonts}&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@700;800&family=JetBrains+Mono:wght@500;700${fonts}&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/css/landing.css">
   <link rel="stylesheet" href="/css/site.css">
