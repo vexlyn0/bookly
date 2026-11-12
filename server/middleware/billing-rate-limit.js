@@ -3,6 +3,7 @@
  */
 
 const rateLimit = require("express-rate-limit");
+const { clientIp } = require("../lib/client-ip");
 
 const paymentRequestCreateLimiter =
   process.env.BOOKLY_DISABLE_BILLING_RATE_LIMIT === "1"
@@ -12,7 +13,7 @@ const paymentRequestCreateLimiter =
         max: 5,
         standardHeaders: true,
         legacyHeaders: false,
-        keyGenerator: (req) => req.user?.id || req.ip,
+        keyGenerator: (req) => req.user?.id || clientIp(req),
         handler: (req, res) => {
           res.status(429).json({
             ok: false,

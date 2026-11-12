@@ -10,6 +10,7 @@ const PHONE_PATTERN = /^[+0-9()\-\s]{7,30}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const FORBIDDEN_FIELDS = [
   "organization_id",
@@ -49,8 +50,8 @@ function validatePublicBookingPayload(body = {}) {
   const bookingDate = String(body.booking_date || "").trim();
   const startTime = String(body.start_time || "").trim().slice(0, 5);
 
-  if (!serviceId) errors.push("service_id обязателен");
-  if (!staffId) errors.push("staff_id обязателен");
+  if (!UUID_PATTERN.test(serviceId)) errors.push("service_id обязателен");
+  if (!UUID_PATTERN.test(staffId)) errors.push("staff_id обязателен");
   if (!bookingDate || !DATE_PATTERN.test(bookingDate)) errors.push("booking_date обязателен");
   if (!startTime || !TIME_PATTERN.test(startTime)) errors.push("start_time обязателен");
 

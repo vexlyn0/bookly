@@ -89,6 +89,20 @@ write(
     "/instrumenty /studiya 301",
   ].join("\n") + "\n"
 );
+// Заголовки безопасности для Cloudflare Pages (те же, что ставит приложение в server/app.js)
+write(
+  "_headers",
+  [
+    "/*",
+    "  X-Frame-Options: DENY",
+    "  X-Content-Type-Options: nosniff",
+    "  Referrer-Policy: strict-origin-when-cross-origin",
+    "  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+    "  Permissions-Policy: camera=(), microphone=(), geolocation=()",
+    "  Strict-Transport-Security: max-age=15552000",
+    "",
+  ].join("\n")
+);
 write("404.html", toApp(site.renderNotFound()));
 write("robots.txt", ["User-agent: *", "Allow: /", `Sitemap: ${SITE_URL}/sitemap.xml`, ""].join("\n"));
 

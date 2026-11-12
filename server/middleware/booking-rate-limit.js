@@ -3,6 +3,7 @@
  */
 
 const rateLimit = require("express-rate-limit");
+const { clientIp } = require("../lib/client-ip");
 
 const bookingCreateLimiter =
   process.env.BOOKLY_DISABLE_BOOKING_RATE_LIMIT === "1"
@@ -12,6 +13,7 @@ const bookingCreateLimiter =
         max: 10,
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: clientIp,
         handler: (req, res) => {
           res.status(429).json({
             ok: false,

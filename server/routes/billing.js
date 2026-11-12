@@ -12,7 +12,8 @@ const router = Router();
 function sendError(res, error) {
   const status = error.status || 500;
   const code = error.code || "INTERNAL_ERROR";
-  const message = error.message || "Не удалось выполнить запрос";
+  // Ошибка без status — не наша (база, сеть): её текст наружу не отдаём.
+  const message = (error.status && error.message) || "Не удалось выполнить запрос";
 
   if (status >= 500) {
     console.error("[billing]", code);

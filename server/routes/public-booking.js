@@ -18,6 +18,8 @@ const clientManage = require("../lib/client-manage-service");
 const phoneVerification = require("../lib/phone-verification-service");
 
 const rateLimit = require("express-rate-limit");
+const config = require("../config");
+const { clientIp } = require("../lib/client-ip");
 
 const verificationCreateLimiter =
   process.env.BOOKLY_DISABLE_BOOKING_RATE_LIMIT === "1"
@@ -27,6 +29,7 @@ const verificationCreateLimiter =
         max: 10,
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: clientIp,
         handler: (req, res) => {
           res.status(429).json({
             ok: false,
@@ -36,16 +39,54 @@ const verificationCreateLimiter =
         },
       });
 
-/** Адрес сайта для ссылок в сообщениях (Render стоит за прокси). */
+/** Чтение страницы записи (салон, услуги, мастера, окошки): защита от перебора и перегрузки базы. */
+const publicReadLimiter =
+  process.env.BOOKLY_DISABLE_BOOKING_RATE_LIMIT === "1"
+    ? (req, res, next) => next()
+    : rateLimit({
+        windowMs: 5 * 60 * 1000,
+        max: 600,
+        standardHeaders: true,
+        legacyHeaders: false,
+        keyGenerator: clientIp,
+        skip: (req) => req.method !== "GET",
+        handler: (req, res) => {
+          res.status(429).json({
+            ok: false,
+            code: "TOO_MANY_REQUESTS",
+            message: "Слишком много запросов. Попробуйте через несколько минут",
+          });
+        },
+      });
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Адрес приложения для ссылок в сообщениях. Берём из настроек (PUBLIC_APP_URL), а не из
+ * заголовка Host — его присылает посетитель, и ссылка в Telegram могла бы вести на чужой сайт.
+ */
 function getBaseUrl(req) {
+  if (config.publicUrl) return config.publicUrl;
   const proto = String(req.get("x-forwarded-proto") || req.protocol || "https").split(",")[0].trim();
   return `${proto}://${req.get("host")}`;
 }
 
 const router = Router();
 
+router.use(publicReadLimiter);
+
 function sendError(res, error) {
-  const status = error.status || 500;
+  // Ошибка без status — не наша (база, сеть): её текст посетителю не показываем.
+  if (!error?.status) {
+    console.error("[public-booking]", error?.code || error?.name || "unknown");
+    return res.status(500).json({
+      ok: false,
+      code: "INTERNAL_ERROR",
+      message: "Не удалось выполнить запрос. Попробуйте позже",
+    });
+  }
+
+  const status = error.status;
   const code = error.code || "VALIDATION_ERROR";
   const message = error.message || "Не удалось выполнить запрос";
 
@@ -86,7 +127,7 @@ router.get("/organizations/:slug/services", async (req, res) => {
 router.get("/organizations/:slug/staff", async (req, res) => {
   try {
     const serviceId = String(req.query.service_id || "").trim();
-    if (!serviceId) {
+    if (!UUID_PATTERN.test(serviceId)) {
       return res.status(400).json({
         ok: false,
         code: "VALIDATION_ERROR",
@@ -103,11 +144,17 @@ router.get("/organizations/:slug/staff", async (req, res) => {
 
 router.get("/organizations/:slug/slots", async (req, res) => {
   try {
-    const result = await getPublicSlots(req.params.slug, {
-      serviceId: String(req.query.service_id || "").trim(),
-      staffId: String(req.query.staff_id || "").trim(),
-      date: String(req.query.date || "").trim(),
-    });
+    const serviceId = String(req.query.service_id || "").trim();
+    const staffId = String(req.query.staff_id || "").trim();
+    const date = String(req.query.date || "").trim();
+    if (!UUID_PATTERN.test(serviceId) || !UUID_PATTERN.test(staffId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return res.status(400).json({
+        ok: false,
+        code: "VALIDATION_ERROR",
+        message: "service_id, staff_id и date обязательны",
+      });
+    }
+    const result = await getPublicSlots(req.params.slug, { serviceId, staffId, date });
     return res.json({ ok: true, ...result });
   } catch (error) {
     return sendError(res, error);

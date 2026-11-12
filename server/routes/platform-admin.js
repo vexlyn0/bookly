@@ -7,9 +7,11 @@ const { requireAuth } = require("../middleware/auth");
 const { requirePlatformAdmin } = require("../middleware/platform-admin");
 const platformAdminService = require("../lib/platform-admin-service");
 const manage = require("../lib/platform-admin-manage");
+const config = require("../config");
 
 /** Адрес сайта для ссылок (Render стоит за прокси). */
 function baseUrl(req) {
+  if (config.publicUrl) return config.publicUrl;
   const proto = String(req.get("x-forwarded-proto") || req.protocol || "https").split(",")[0].trim();
   return `${proto}://${req.get("host")}`;
 }
@@ -32,7 +34,8 @@ const router = Router();
 function sendError(res, error) {
   const status = error.status || 500;
   const code = error.code || "INTERNAL_ERROR";
-  const message = error.message || "Не удалось выполнить запрос";
+  // Ошибка без status — не наша (база, сеть): её текст наружу не отдаём.
+  const message = (error.status && error.message) || "Не удалось выполнить запрос";
 
   if (status >= 500) {
     console.error("[admin-api]", code);

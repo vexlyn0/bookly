@@ -10,6 +10,7 @@ const { requireAuth } = require("../middleware/auth");
 const { notifyBookingChange } = require("../lib/booking-notify-service");
 const { getSupabaseAdmin } = require("../lib/supabase-admin");
 const prepay = require("../lib/prepay-service");
+const { clientIp } = require("../lib/client-ip");
 
 const router = Router();
 
@@ -21,7 +22,7 @@ const notifyLimiter =
         max: 300,
         standardHeaders: true,
         legacyHeaders: false,
-        keyGenerator: (req) => req.user?.id || req.ip,
+        keyGenerator: (req) => req.user?.id || clientIp(req),
         handler: (req, res) => {
           res.status(429).json({ ok: false, code: "TOO_MANY_REQUESTS", message: "Слишком много запросов" });
         },

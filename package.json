@@ -54,7 +54,8 @@
     "test:prepay-unit": "node scripts/test-prepay-unit.js",
     "db:freemium": "node scripts/setup-freemium.js",
     "test:migrations": "node scripts/test-migrations.mjs",
-    "test:plan-unit": "node scripts/test-plan-unit.js"
+    "test:plan-unit": "node scripts/test-plan-unit.js",
+    "test:security-unit": "node scripts/test-security-unit.js"
   },
   "keywords": [
     "saas",
