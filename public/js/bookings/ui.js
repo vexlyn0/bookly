@@ -1,12 +1,25 @@
 /**
  * Bookly — раздел «Записи»
+ *
+ * «Предстоящие»: всё, чьё время ещё не кончилось. Как только приём закончился,
+ * запись сама уходит из списка. Из базы она не удаляется: по ней считаются выручка
+ * и клиенты, поэтому посмотреть её можно в «Прошедших».
  */
 window.BooklyBookingsUI = (() => {
   let organization = null;
+  /** Сегодняшние и будущие записи (закончившиеся сегодня тоже: их считает «Записей сегодня»). */
   let bookings = [];
+  /** Прошедшие: грузятся порциями, когда открыта вкладка «Прошедшие». */
+  let past = [];
+  let pastHasMore = false;
+  let pastRequest = 0;
+  /** "current" — предстоящие, "past" — прошедшие */
+  let view = "current";
+  let searchTimer = null;
   let services = [];
   let staffMembers = [];
   let editingId = null;
+  let editingBooking = null;
   let editingSnapshot = null;
   let cancelTargetId = null;
   let deleteTargetId = null;
@@ -25,6 +38,8 @@ window.BooklyBookingsUI = (() => {
     els.filterStaff = document.getElementById("bookings-filter-staff");
     els.filterDate = document.getElementById("bookings-filter-date");
     els.addBtn = document.getElementById("bookings-add-btn");
+    els.views = document.getElementById("bookings-views");
+    els.more = document.getElementById("bookings-more");
     els.todayCount = document.getElementById("dashboard-today-bookings");
     els.upcomingCount = document.getElementById("dashboard-upcoming-bookings");
     els.formModal = document.getElementById("booking-modal");
@@ -48,10 +63,38 @@ window.BooklyBookingsUI = (() => {
     if (!els.section) return;
 
     els.addBtn?.addEventListener("click", () => openForm());
-    els.search?.addEventListener("input", renderList);
-    els.filterStatus?.addEventListener("change", renderList);
-    els.filterStaff?.addEventListener("change", renderList);
-    els.filterDate?.addEventListener("change", renderList);
+    els.search?.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(applyFilters, view === "past" ? 300 : 0);
+    });
+    els.filterStatus?.addEventListener("change", applyFilters);
+    els.filterStaff?.addEventListener("change", applyFilters);
+    els.filterDate?.addEventListener("change", handleDateFilter);
+    els.more?.addEventListener("click", () => loadPast({ more: true }));
+
+    // Вкладки над списком и кнопка «Искать в прошедших» под пустым результатом
+    [els.views, els.empty].forEach((box) => {
+      box?.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-view]");
+        if (button) setView(button.dataset.view);
+      });
+    });
+
+    // Ссылки на прошедшие записи из других разделов («Сегодня», «Аналитика»)
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-open-past-bookings]")) openPast();
+    });
+
+    // Открыли раздел: список свежий и начинается с предстоящих.
+    document
+      .querySelector('.sidebar__link[data-section="bookings"]')
+      ?.addEventListener("click", () => {
+        selectView(viewForDate());
+        if (view === "current") renderList(); // прежний список, пока грузится свежий
+        loadBookings();
+      });
+
+    setInterval(dropFinished, 60000);
     els.form?.addEventListener("submit", handleFormSubmit);
     els.cancelConfirm?.addEventListener("click", handleCancelConfirm);
     els.deleteConfirm?.addEventListener("click", handleDeleteConfirm);
@@ -114,24 +157,135 @@ window.BooklyBookingsUI = (() => {
 
   async function loadBookings() {
     try {
+      const startedIn = view;
       await loadReferenceData();
-      bookings = await BooklyBookings.list(organization.id);
+      bookings = await BooklyBookings.list(organization.id, { from: todayDate() });
       updateDashboard();
-      renderList();
-      if (els.empty) {
-        els.empty.hidden = bookings.length > 0;
-        if (!bookings.length) {
-          els.empty.textContent = "Записей пока нет. Добавьте первую запись вручную.";
-        }
-      }
+      if (view === "current") renderList();
+      else if (startedIn === "past") await loadPast();
     } catch (error) {
       BooklyBookingsErrors.logError("load", error);
-      if (els.list) els.list.innerHTML = "";
-      if (els.empty) {
-        els.empty.hidden = false;
-        els.empty.textContent = BooklyBookingsErrors.fromError(error);
-      }
+      showEmpty(BooklyBookingsErrors.fromError(error));
     }
+  }
+
+  /**
+   * Прошедшие записи: порциями и только по запросу. Фильтры проверяет база,
+   * поэтому поиск видит всю историю, а не только то, что уже загружено.
+   */
+  async function loadPast({ more = false } = {}) {
+    const request = ++pastRequest;
+    if (els.more) els.more.disabled = true;
+
+    try {
+      const page = await BooklyBookings.listPast(organization.id, {
+        ...readFilters(),
+        offset: more ? past.length : 0,
+      });
+      if (request !== pastRequest) return; // пока ждали, сменили фильтр или вкладку
+
+      const shown = more ? past : [];
+      const known = new Set(shown.map((item) => item.id));
+      past = [...shown, ...page.items.filter((item) => !known.has(item.id))];
+      pastHasMore = page.hasMore;
+      renderList();
+    } catch (error) {
+      if (request !== pastRequest) return;
+      BooklyBookingsErrors.logError("past", error);
+      if (more) alert(BooklyBookingsErrors.fromError(error));
+      else showEmpty(BooklyBookingsErrors.fromError(error));
+    } finally {
+      if (els.more) els.more.disabled = false;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Предстоящие и прошедшие
+  // ---------------------------------------------------------------------------
+
+  function todayDate() {
+    return BooklyBookingsSlots.formatDateLocal(new Date());
+  }
+
+  function selectView(next) {
+    view = next;
+    pastRequest += 1; // ответ для прежней вкладки уже не нужен
+    els.views?.querySelectorAll("[data-view]").forEach((tab) => {
+      const active = tab.dataset.view === view;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+  }
+
+  function setView(next) {
+    selectView(next);
+    if (view === "past") {
+      showEmpty("Загрузка…");
+      loadPast();
+    } else {
+      renderList();
+    }
+  }
+
+  /** В фильтре прошедший день: искать нужно в прошедших. */
+  function viewForDate() {
+    const date = String(els.filterDate?.value || "");
+    return date && date < todayDate() ? "past" : "current";
+  }
+
+  function openPast() {
+    if (els.search) els.search.value = "";
+    if (els.filterDate) els.filterDate.value = "";
+    if (els.filterStatus) els.filterStatus.value = "all";
+    if (els.filterStaff) els.filterStaff.value = "all";
+    BooklyAppShell.open("bookings");
+    setView("past");
+  }
+
+  function applyFilters() {
+    if (view === "past") loadPast();
+    else renderList();
+  }
+
+  function handleDateFilter() {
+    const date = String(els.filterDate?.value || "");
+    if (!date || date === todayDate()) applyFilters();
+    else setView(viewForDate());
+  }
+
+  /** Раз в минуту: закончившиеся записи уходят из предстоящих, обновлять страницу не нужно. */
+  function dropFinished() {
+    updateDashboard();
+    if (view !== "current" || !els.list) return;
+
+    const finished = [...els.list.querySelectorAll(".booking-card")].filter((card) => {
+      const booking = findBooking(card.dataset.id);
+      // Владелец прямо сейчас выбирает статус в этой карточке: не убираем её из-под руки.
+      return booking && BooklyBookings.isOver(booking) && !card.querySelector("select:focus");
+    });
+
+    finished.forEach((card) => card.remove());
+    if (finished.length && !els.list.children.length) renderList();
+  }
+
+  function findBooking(id) {
+    return bookings.find((item) => item.id === id) || past.find((item) => item.id === id) || null;
+  }
+
+  /** Сохранённая запись: после переноса она может перейти из прошедших в предстоящие. */
+  function storeBooking(saved) {
+    const filters = readFilters();
+    bookings = bookings.filter((item) => item.id !== saved.id);
+    if (saved.booking_date >= todayDate()) {
+      bookings = [...bookings, saved].sort(
+        (a, b) =>
+          a.booking_date.localeCompare(b.booking_date) ||
+          String(a.start_time).localeCompare(String(b.start_time))
+      );
+    }
+    past = past
+      .map((item) => (item.id === saved.id ? saved : item))
+      .filter((item) => BooklyBookings.isOver(item) && matchesFilters(item, filters));
   }
 
   /** Сообщает другим разделам (календарь), что записи изменились. */
@@ -145,24 +299,32 @@ window.BooklyBookingsUI = (() => {
     if (els.upcomingCount) els.upcomingCount.textContent = String(stats.upcomingCount);
   }
 
-  function getFilteredBookings() {
-    const query = String(els.search?.value || "").trim().toLowerCase();
-    const status = String(els.filterStatus?.value || "all");
-    const staffId = String(els.filterStaff?.value || "all");
-    const date = String(els.filterDate?.value || "");
+  function readFilters() {
+    return {
+      search: BooklyBookings.cleanSearch(els.search?.value),
+      status: String(els.filterStatus?.value || "all"),
+      staffId: String(els.filterStaff?.value || "all"),
+      date: String(els.filterDate?.value || ""),
+    };
+  }
 
-    return bookings.filter((item) => {
-      const matchesSearch =
-        !query ||
-        item.client_name.toLowerCase().includes(query) ||
-        String(item.client_phone || "").toLowerCase().includes(query);
+  function matchesFilters(item, { search, status, staffId, date }) {
+    const matchesSearch =
+      !search ||
+      item.client_name.toLowerCase().includes(search) ||
+      String(item.client_phone || "").toLowerCase().includes(search);
 
-      const matchesStatus = status === "all" || item.status === status;
-      const matchesStaff = staffId === "all" || item.staff_id === staffId;
-      const matchesDate = !date || item.booking_date === date;
+    const matchesStatus = status === "all" || item.status === status;
+    const matchesStaff = staffId === "all" || item.staff_id === staffId;
+    const matchesDate = !date || item.booking_date === date;
 
-      return matchesSearch && matchesStatus && matchesStaff && matchesDate;
-    });
+    return matchesSearch && matchesStatus && matchesStaff && matchesDate;
+  }
+
+  function getVisibleBookings() {
+    if (view === "past") return past;
+    const filters = readFilters();
+    return bookings.filter((item) => !BooklyBookings.isOver(item) && matchesFilters(item, filters));
   }
 
   function formatDateRu(dateStr) {
@@ -181,23 +343,56 @@ window.BooklyBookingsUI = (() => {
     return `${s} – ${e}`;
   }
 
-  function renderList() {
-    const filtered = getFilteredBookings();
+  function showEmpty(text, button = "") {
     if (!els.list || !els.empty) return;
+    els.list.innerHTML = "";
+    els.empty.hidden = false;
+    els.empty.innerHTML = `<p>${escapeHtml(text)}</p>${button}`;
+    if (els.more) els.more.hidden = true;
+  }
 
-    if (!filtered.length) {
-      els.list.innerHTML = "";
-      els.empty.hidden = false;
-      els.empty.textContent = bookings.length
-        ? "Ничего не найдено. Измените фильтры."
-        : "Записей пока нет. Добавьте первую запись вручную.";
+  function showNothingFound() {
+    const { search, status, staffId, date } = readFilters();
+    const filtered = search || status !== "all" || staffId !== "all" || date;
+
+    if (view === "past") {
+      showEmpty(
+        filtered
+          ? "Среди прошедших ничего не нашлось. Измените фильтры."
+          : "Прошедших записей пока нет. Запись появится здесь сама, когда закончится её время."
+      );
+    } else if (filtered) {
+      const button = '<button class="btn btn--outline btn--sm" type="button" data-view="past">Искать в прошедших</button>';
+      showEmpty("Среди предстоящих ничего не нашлось.", date > todayDate() ? "" : button);
+    } else {
+      showEmpty("Предстоящих записей нет. Закончившиеся сами уходят в «Прошедшие».");
+    }
+  }
+
+  function renderList() {
+    if (!els.list || !els.empty) return;
+    const items = getVisibleBookings();
+
+    if (!items.length && view === "past" && pastHasMore) {
+      loadPast(); // отметили все загруженные, а в базе под этот фильтр есть ещё
+      return;
+    }
+
+    if (!items.length) {
+      showNothingFound();
       return;
     }
 
     els.empty.hidden = true;
-    els.list.innerHTML = filtered
+    if (els.more) els.more.hidden = !(view === "past" && pastHasMore);
+    els.list.innerHTML = items
       .map((item) => {
-        const status = BooklyBookingsConstants.getStatus(item.status);
+        const over = BooklyBookings.isOver(item);
+        // Время прошло, а «Пришёл» или «Не пришёл» никто не нажал: в выручке визита пока нет.
+        const unmarked = over && ACTIVE_STATUSES.includes(item.status);
+        const status = unmarked
+          ? { label: "Не отмечена", badge: "booking-badge--pending" }
+          : BooklyBookingsConstants.getStatus(item.status);
         const serviceName = item.services?.name || "—";
         const staffName = item.staff?.name || "—";
         const blocked = window.BooklyBlacklist?.isBlocked(item.client_phone);
@@ -232,7 +427,7 @@ window.BooklyBookingsUI = (() => {
               </select>
               <button class="btn btn--ghost btn--sm" type="button" data-action="edit" data-id="${item.id}">Изменить</button>
               ${
-                item.status !== "canceled"
+                item.status !== "canceled" && !over
                   ? `<button class="btn btn--ghost btn--sm" type="button" data-action="cancel" data-id="${item.id}">Отменить</button>`
                   : ""
               }
@@ -259,8 +454,7 @@ window.BooklyBookingsUI = (() => {
 
   async function handleCardAction(event) {
     const action = event.currentTarget.dataset.action;
-    const id = event.currentTarget.dataset.id;
-    const booking = bookings.find((item) => item.id === id);
+    const booking = findBooking(event.currentTarget.dataset.id);
     if (!booking) return;
 
     if (action === "edit") {
@@ -362,13 +556,13 @@ window.BooklyBookingsUI = (() => {
     const select = event.currentTarget;
     const id = select.dataset.id;
     const status = select.value;
-    const before = bookings.find((item) => item.id === id);
+    const before = findBooking(id);
     const previous = before?.status;
 
     try {
       select.disabled = true;
       const updated = await BooklyBookings.setStatus(id, status);
-      bookings = bookings.map((item) => (item.id === id ? updated : item));
+      storeBooking(updated);
       updateDashboard();
       renderList();
       emitChange();
@@ -534,12 +728,45 @@ window.BooklyBookingsUI = (() => {
     return rows;
   }
 
+  /** Время редактируемой записи, пока не сменили услугу, мастера или дату. */
+  function getOwnTime() {
+    const value = (name) => els.form.elements.namedItem(name).value;
+    const same =
+      editingSnapshot &&
+      value("service_id") === editingSnapshot.service_id &&
+      value("staff_id") === editingSnapshot.staff_id &&
+      value("booking_date") === editingSnapshot.booking_date;
+    return same ? editingSnapshot.start_time : "";
+  }
+
+  /**
+   * Список времени в форме. Своё время записи есть в нём всегда: оно могло уже пройти,
+   * но имя, телефон или комментарий у прошедшей записи исправить нужно.
+   */
+  function fillTimes(slots, selected = "") {
+    const own = getOwnTime();
+    const times = slots.map((slot) => ({ value: slot.start_time, label: slot.label }));
+    if (own && !times.some((item) => item.value === own)) {
+      times.unshift({ value: own, label: `${own} (текущее)` });
+    }
+
+    els.slotsSelect.innerHTML =
+      '<option value="">Выберите время</option>' +
+      times.map((item) => `<option value="${item.value}">${item.label}</option>`).join("");
+    els.slotsSelect.disabled = !times.length;
+    els.slotsSelect.value = times.some((item) => item.value === selected) ? selected : own;
+  }
+
   async function refreshSlots() {
     const form = els.form;
     if (!form || !els.slotsSelect) return;
 
+    if (isRescheduleBlocked()) {
+      fillTimes([]);
+      syncScheduleFieldsState();
+      return;
+    }
     syncScheduleFieldsState();
-    if (isRescheduleBlocked()) return;
 
     const serviceId = form.elements.namedItem("service_id").value;
     const staffId = form.elements.namedItem("staff_id").value;
@@ -576,6 +803,8 @@ window.BooklyBookingsUI = (() => {
         timeOff,
       });
 
+      fillTimes(slots, previous);
+
       if (!day.schedule) {
         if (els.slotsHint) {
           els.slotsHint.textContent = day.off
@@ -586,24 +815,12 @@ window.BooklyBookingsUI = (() => {
       }
 
       if (!slots.length) {
-        if (els.slotsHint) els.slotsHint.textContent = "Нет свободных слотов на эту дату.";
+        if (els.slotsHint) {
+          els.slotsHint.textContent = getOwnTime()
+            ? "Другого свободного времени на эту дату нет."
+            : "Нет свободных слотов на эту дату.";
+        }
         return;
-      }
-
-      els.slotsSelect.disabled = false;
-      els.slotsSelect.innerHTML =
-        '<option value="">Выберите время</option>' +
-        slots.map((slot) => `<option value="${slot.start_time}">${slot.label}</option>`).join("");
-
-      if (previous && [...els.slotsSelect.options].some((o) => o.value === previous)) {
-        els.slotsSelect.value = previous;
-      } else if (
-        editingId &&
-        previous &&
-        !slots.some((s) => s.start_time === previous)
-      ) {
-        const current = BooklyBookingsSlots.formatTimeForInput(previous);
-        els.slotsSelect.innerHTML += `<option value="${current}" selected>${current} (текущее)</option>`;
       }
 
       if (els.slotsHint) {
@@ -672,18 +889,21 @@ window.BooklyBookingsUI = (() => {
     }
   }
 
+  /** Из «Сегодня» и календаря. Берём запись из базы: её могли изменить, пока кабинет открыт. */
   async function openEdit(bookingId) {
-    let booking = bookings.find((item) => item.id === bookingId);
-    if (!booking) {
-      bookings = await BooklyBookings.list(organization.id);
-      booking = bookings.find((item) => item.id === bookingId);
+    try {
+      const booking = await BooklyBookings.get(bookingId);
+      if (booking) await openForm(booking);
+    } catch (error) {
+      BooklyBookingsErrors.logError("open", error);
+      alert(BooklyBookingsErrors.fromError(error));
     }
-    if (booking) await openForm(booking);
   }
 
   async function openForm(booking = null) {
     pendingPrefill = null;
     editingId = booking?.id || null;
+    editingBooking = booking;
     editingSnapshot = buildEditingSnapshot(booking);
     hideFormError();
     els.form?.reset();
@@ -755,6 +975,7 @@ window.BooklyBookingsUI = (() => {
     els.deleteModal?.classList.remove("is-open");
     els.deleteModal?.setAttribute("aria-hidden", "true");
     editingId = null;
+    editingBooking = null;
     editingSnapshot = null;
     cancelTargetId = null;
     deleteTargetId = null;
@@ -778,7 +999,7 @@ window.BooklyBookingsUI = (() => {
       client_email: form.elements.namedItem("client_email").value,
       client_comment: form.elements.namedItem("client_comment").value,
       status: form.elements.namedItem("status").value,
-      source: editingId ? bookings.find((b) => b.id === editingId)?.source : "manual",
+      source: editingBooking ? editingBooking.source : "manual",
     };
 
     const result = BooklyBookingsValidation.validate(payload, { isEdit: Boolean(editingId) });
@@ -812,21 +1033,13 @@ window.BooklyBookingsUI = (() => {
     BooklyAuthUI.setButtonLoading(els.formSubmit, true, "Сохранение…", editingId ? "Сохранить" : "Добавить");
 
     try {
-      let before = null;
-      let saved = null;
+      const before = editingBooking;
+      const saved = editingId
+        ? await BooklyBookings.update(editingId, result.data, editingSnapshot)
+        : await BooklyBookings.create(organization.id, result.data);
 
-      if (editingId) {
-        before = bookings.find((item) => item.id === editingId) || null;
-        saved = await BooklyBookings.update(editingId, result.data, editingSnapshot);
-        bookings = bookings.map((item) => (item.id === editingId ? saved : item));
-      } else {
-        saved = await BooklyBookings.create(organization.id, result.data);
-        bookings = [...bookings, saved].sort((a, b) => {
-          const d = a.booking_date.localeCompare(b.booking_date);
-          return d !== 0 ? d : String(a.start_time).localeCompare(String(b.start_time));
-        });
-      }
-
+      storeBooking(saved);
+      if (!before) selectView("current"); // новую запись сразу видно в предстоящих
       updateDashboard();
       renderList();
       closeModals();
@@ -851,9 +1064,9 @@ window.BooklyBookingsUI = (() => {
     BooklyAuthUI.setButtonLoading(els.cancelConfirm, true, "Отмена…", "Отменить запись");
 
     try {
-      const before = bookings.find((item) => item.id === cancelTargetId) || null;
+      const before = findBooking(cancelTargetId);
       const updated = await BooklyBookings.setStatus(cancelTargetId, "canceled");
-      bookings = bookings.map((item) => (item.id === cancelTargetId ? updated : item));
+      storeBooking(updated);
       updateDashboard();
       renderList();
       closeModals();
@@ -872,9 +1085,10 @@ window.BooklyBookingsUI = (() => {
     BooklyAuthUI.setButtonLoading(els.deleteConfirm, true, "Удаление…", "Удалить");
 
     try {
-      const before = bookings.find((item) => item.id === deleteTargetId) || null;
+      const before = findBooking(deleteTargetId);
       await BooklyBookings.remove(deleteTargetId);
       bookings = bookings.filter((item) => item.id !== deleteTargetId);
+      past = past.filter((item) => item.id !== deleteTargetId);
       updateDashboard();
       renderList();
       closeModals();
@@ -919,8 +1133,9 @@ window.BooklyBookingsUI = (() => {
 
     if (!ACTIVE_STATUSES.includes(before.status)) return null;
 
+    // О визите, который уже закончился, клиенту не пишут «ваша запись отменена».
     if (!after || after.status === "canceled") {
-      return before.booking_date >= today ? "canceled" : null;
+      return BooklyBookings.isOver(before) ? null : "canceled";
     }
 
     if (!ACTIVE_STATUSES.includes(after.status) || after.booking_date < today) return null;

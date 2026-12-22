@@ -44,6 +44,7 @@
     "test:client-limits-unit": "node scripts/test-client-limits-unit.js",
     "test:phone-verification-unit": "node scripts/test-phone-verification-unit.js",
     "test:client-bot-unit": "node scripts/test-client-bot-unit.js",
+    "test:bookings-list-unit": "node scripts/test-bookings-list-unit.js",
     "test:insights-unit": "node scripts/test-insights-unit.js",
     "test:visit-check-unit": "node scripts/test-visit-check-unit.js",
     "test:admin-stats-unit": "node scripts/test-admin-stats-unit.js",

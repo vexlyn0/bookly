@@ -2,6 +2,12 @@
  * Bookly — API бронирований (Supabase + RLS)
  */
 window.BooklyBookings = (() => {
+  const BOOKING_SELECT = "*, services(name, duration_minutes, is_active), staff(name, is_active)";
+  /** Больше строк за один запрос Supabase не отдаёт. */
+  const PAGE = 1000;
+  /** Сколько прошедших записей показываем за раз. */
+  const PAST_PAGE = 30;
+
   const log = (...args) => {
     if (window.BooklyAuth?.log) {
       BooklyAuth.log("[Bookings]", ...args);
@@ -10,23 +16,105 @@ window.BooklyBookings = (() => {
     }
   };
 
-  async function list(organizationId) {
-    log("list:", organizationId);
+  /**
+   * Записи по порядку: за всё время (по ним считаются «Клиенты» и «Аналитика»)
+   * или начиная с даты from. Читаем порциями, пока база не отдаст всё.
+   */
+  async function list(organizationId, { from = "" } = {}) {
+    log("list:", organizationId, from);
     const supabase = await BooklyAuth.getClient();
+    const rows = [];
 
-    const { data, error } = await supabase
+    for (;;) {
+      let query = supabase.from("bookings").select(BOOKING_SELECT).eq("organization_id", organizationId);
+      if (from) query = query.gte("booking_date", from);
+
+      const { data, error } = await query
+        .order("booking_date", { ascending: true })
+        .order("start_time", { ascending: true })
+        .order("id", { ascending: true })
+        .range(rows.length, rows.length + PAGE - 1);
+
+      if (error) {
+        log("list error:", error.message);
+        throw error;
+      }
+
+      rows.push(...(data || []));
+      if (!data || data.length < PAGE) return rows;
+    }
+  }
+
+  /** Время приёма закончилось. */
+  function isOver(booking) {
+    return BooklyBookingsSlots.isPastSlot(
+      booking.booking_date,
+      BooklyBookingsSlots.timeToMinutes(booking.end_time)
+    );
+  }
+
+  /** Текст поиска без знаков, которые в базе значат «любые символы» или закрывают кавычку. */
+  function cleanSearch(text) {
+    return String(text || "")
+      .replace(/[%_*\\"]/g, "")
+      .trim()
+      .toLowerCase();
+  }
+
+  /**
+   * Прошедшие записи, новые сверху, по PAST_PAGE штук. Фильтры проверяет база:
+   * за год записей набираются тысячи, и загружать их все ради поиска нельзя.
+   * @returns {Promise<{ items: object[], hasMore: boolean }>}
+   */
+  async function listPast(
+    organizationId,
+    { search = "", status = "all", staffId = "all", date = "", offset = 0 } = {}
+  ) {
+    const supabase = await BooklyAuth.getClient();
+    const now = new Date();
+    const today = BooklyBookingsSlots.formatDateLocal(now);
+    const time = BooklyBookingsSlots.minutesToTime(now.getHours() * 60 + now.getMinutes());
+
+    let query = supabase
       .from("bookings")
-      .select("*, services(name, duration_minutes, is_active), staff(name, is_active)")
+      .select(BOOKING_SELECT)
       .eq("organization_id", organizationId)
-      .order("booking_date", { ascending: true })
-      .order("start_time", { ascending: true });
+      .or(`booking_date.lt.${today},and(booking_date.eq.${today},end_time.lte."${time}")`);
+
+    if (status !== "all") query = query.eq("status", status);
+    if (staffId !== "all") query = query.eq("staff_id", staffId);
+    if (date) query = query.eq("booking_date", date);
+
+    const text = cleanSearch(search);
+    if (text) query = query.or(`client_name.ilike."%${text}%",client_phone.ilike."%${text}%"`);
+
+    // Просим на одну запись больше, чем покажем: так видно, есть ли продолжение.
+    const { data, error } = await query
+      .order("booking_date", { ascending: false })
+      .order("start_time", { ascending: false })
+      .order("id", { ascending: true })
+      .range(offset, offset + PAST_PAGE);
 
     if (error) {
-      log("list error:", error.message);
+      log("listPast error:", error.message);
       throw error;
     }
 
-    return data || [];
+    const rows = data || [];
+    return { items: rows.slice(0, PAST_PAGE), hasMore: rows.length > PAST_PAGE };
+  }
+
+  /** Одна запись в её нынешнем виде; null, если её уже удалили. */
+  async function get(bookingId) {
+    const supabase = await BooklyAuth.getClient();
+    const { data, error } = await supabase
+      .from("bookings")
+      .select(BOOKING_SELECT)
+      .eq("id", bookingId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
   }
 
   /** Записи организации за период [fromDate, toDate] включительно (для календаря). */
@@ -103,7 +191,7 @@ window.BooklyBookings = (() => {
           source: "manual",
         },
       ])
-      .select("*, services(name, duration_minutes, is_active), staff(name, is_active)")
+      .select(BOOKING_SELECT)
       .single();
 
     if (error) {
@@ -143,7 +231,7 @@ window.BooklyBookings = (() => {
       .from("bookings")
       .update(body)
       .eq("id", bookingId)
-      .select("*, services(name, duration_minutes, is_active), staff(name, is_active)")
+      .select(BOOKING_SELECT)
       .single();
 
     if (error) {
@@ -161,7 +249,7 @@ window.BooklyBookings = (() => {
       .from("bookings")
       .update({ status })
       .eq("id", bookingId)
-      .select("*, services(name, duration_minutes, is_active), staff(name, is_active)")
+      .select(BOOKING_SELECT)
       .single();
 
     if (error) throw error;
@@ -178,7 +266,7 @@ window.BooklyBookings = (() => {
       .from("bookings")
       .update(body)
       .eq("id", bookingId)
-      .select("*, services(name, duration_minutes, is_active), staff(name, is_active)")
+      .select(BOOKING_SELECT)
       .single();
 
     if (error) throw error;
@@ -298,6 +386,10 @@ window.BooklyBookings = (() => {
 
   return {
     list,
+    listPast,
+    get,
+    isOver,
+    cleanSearch,
     listForStaffDate,
     getStaffForService,
     create,

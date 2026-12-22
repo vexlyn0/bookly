@@ -250,6 +250,11 @@
 
       <!-- Записи -->
       <section class="panel bookings-panel" id="bookings-section" data-section="bookings" hidden>
+        <div class="seg bookings-views" id="bookings-views" role="tablist" aria-label="Какие записи показать">
+          <button class="seg__item is-active" type="button" role="tab" aria-selected="true" data-view="current">Предстоящие</button>
+          <button class="seg__item" type="button" role="tab" aria-selected="false" data-view="past">Прошедшие</button>
+        </div>
+
         <div class="bookings-toolbar">
           <div class="bookings-toolbar__search">
             <input class="field__input" type="search" id="bookings-search" placeholder="Поиск по имени или телефону" autocomplete="off">
@@ -269,11 +274,10 @@
           <button class="btn btn--primary" type="button" id="bookings-add-btn">Добавить запись</button>
         </div>
 
-        <div class="bookings-empty" id="bookings-empty" hidden>
-          <p>Записей пока нет. Добавьте первую запись вручную.</p>
-        </div>
+        <div class="bookings-empty" id="bookings-empty" hidden></div>
 
         <div class="bookings-list" id="bookings-list"></div>
+        <button class="btn btn--outline bookings-more" type="button" id="bookings-more" hidden>Показать ещё</button>
       </section>
 
       <!-- Онлайн-запись -->

@@ -151,12 +151,25 @@ window.BooklyDashboardUI = (() => {
   function renderToday() {
     const today = dateString(new Date());
     const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
-    const rows = bookings
-      .filter((b) => b.booking_date === today && b.status !== "canceled")
+    const all = bookings.filter((b) => b.booking_date === today && b.status !== "canceled");
+    // Закончившиеся уходят сами. Ждут только те, где не отмечено, пришёл ли клиент:
+    // без этого ответа визит не попадёт в выручку.
+    const rows = all
+      .filter((b) => !BooklyBookings.isOver(b) || ACTIVE.includes(b.status))
       .sort((a, b) => toMinutes(a.start_time) - toMinutes(b.start_time));
+    const gone = all.length - rows.length;
+    const goneLink = gone
+      ? `<button class="today-card__link today-gone" type="button" data-open-past-bookings>Уже прошли: ${gone} →</button>`
+      : "";
 
     if (!rows.length) {
-      els.list.innerHTML = `
+      els.list.innerHTML = gone
+        ? `
+        <div class="today-empty">
+          <p class="today-empty__title">На сегодня всё</p>
+          ${goneLink}
+        </div>`
+        : `
         <div class="today-empty">
           <p class="today-empty__title">Сегодня записей нет</p>
           <p>Поделитесь ссылкой на запись — клиенты смогут записаться сами.</p>
@@ -166,17 +179,16 @@ window.BooklyDashboardUI = (() => {
 
     els.list.innerHTML = rows
       .map((b) => {
-        const start = toMinutes(b.start_time);
-        const end = toMinutes(b.end_time);
-        const state = end <= nowMinutes ? "is-past" : start <= nowMinutes ? "is-now" : "";
+        const awaiting = BooklyBookings.isOver(b);
+        const now = !awaiting && toMinutes(b.start_time) <= nowMinutes;
         const pending = b.status === "pending";
-        const awaiting = state === "is-past" && ACTIVE.includes(b.status);
+        const state = awaiting ? "is-awaiting" : `${now ? "is-now" : ""} ${pending ? "is-pending" : ""}`;
         return `
-          <div class="today-row ${awaiting ? "is-awaiting" : state} ${pending && !awaiting ? "is-pending" : ""}" data-booking-id="${b.id}" role="button" tabindex="0">
+          <div class="today-row ${state}" data-booking-id="${b.id}" role="button" tabindex="0">
             <span class="today-row__time">${hhmm(b.start_time)}<small>${hhmm(b.end_time)}</small></span>
             <span class="today-row__bar status-bar--${escapeHtml(b.status)}" aria-hidden="true"></span>
             <span class="today-row__body">
-              <b>${escapeHtml(b.client_name)}${state === "is-now" ? ' <em class="today-row__now">сейчас</em>' : ""}</b>
+              <b>${escapeHtml(b.client_name)}${now ? ' <em class="today-row__now">сейчас</em>' : ""}</b>
               <span>${escapeHtml(b.services?.name || "")} · ${escapeHtml(staffName(b.staff_id))}</span>
             </span>
             ${
@@ -195,7 +207,7 @@ window.BooklyDashboardUI = (() => {
             }
           </div>`;
       })
-      .join("");
+      .join("") + goneLink;
   }
 
   function renderNext() {
@@ -231,7 +243,9 @@ window.BooklyDashboardUI = (() => {
 
   function renderPending() {
     const today = dateString(new Date());
-    const count = bookings.filter((b) => b.status === "pending" && b.booking_date >= today).length;
+    const count = bookings.filter(
+      (b) => b.status === "pending" && b.booking_date >= today && !BooklyBookings.isOver(b)
+    ).length;
     els.pending.textContent = String(count);
     els.pendingCard.classList.toggle("is-active", count > 0);
   }
@@ -398,11 +412,12 @@ window.BooklyDashboardUI = (() => {
       refresh();
     });
 
-    // Раз в минуту — чтобы «сейчас» и прошедшие записи сдвигались.
+    // Раз в минуту: «сейчас» сдвигается, закончившиеся записи уходят сами.
     setInterval(() => {
       if (!els.section.hidden) {
         renderHead();
         renderToday();
+        renderPending();
       }
     }, 60000);
 

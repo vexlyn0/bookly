@@ -1179,6 +1179,10 @@
 
 /* ========== Bookings ========== */
 
+.bookings-views {
+  margin-bottom: var(--space-4);
+}
+
 .bookings-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1213,6 +1217,20 @@
   background: var(--color-bg-elevated);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-xl);
+}
+
+.bookings-empty p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.bookings-empty .btn {
+  margin-top: var(--space-4);
+}
+
+.bookings-more {
+  display: flex;
+  margin: var(--space-5) auto 0;
 }
 
 .booking-card {
@@ -1329,6 +1347,14 @@
 }
 
 @media (max-width: 640px) {
+  .bookings-views {
+    display: flex;
+  }
+
+  .bookings-views .seg__item {
+    flex: 1;
+  }
+
   .bookings-toolbar {
     flex-direction: column;
   }
@@ -2951,10 +2977,6 @@
   outline-offset: -2px;
 }
 
-.today-row.is-past {
-  opacity: 0.5;
-}
-
 .today-row.is-now {
   background: var(--color-accent-subtle);
 }
@@ -3050,6 +3072,16 @@
   flex-shrink: 0;
   display: flex;
   gap: var(--space-1);
+}
+
+/* Сколько сегодняшних записей уже закончилось и ушло из расписания */
+.today-gone {
+  justify-self: start;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+}
+
+.today-empty .today-gone {
+  padding: 0;
 }
 
 .today-empty {

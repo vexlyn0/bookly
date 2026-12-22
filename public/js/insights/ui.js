@@ -377,7 +377,7 @@ window.BooklyInsightsUI = (() => {
           ? `<article class="kpi-card kpi-card--warn is-active an-awaiting">
                <p class="kpi-card__label">Ждут отметки</p>
                <p class="kpi-card__value">${c.awaiting}</p>
-               <span class="kpi-card__sub">${plural(c.awaiting, "визит", "визита", "визитов")} на ${money(c.awaitingAmount)} — пока не в выручке. Мастер отмечает в Telegram, или вы — на «Сегодня» / в «Записях».</span>
+               <span class="kpi-card__sub">${plural(c.awaiting, "визит", "визита", "визитов")} на ${money(c.awaitingAmount)}, пока не в выручке. Отметить может мастер в Telegram или вы: на «Сегодня» и в <button class="link-button" type="button" data-open-past-bookings>прошедших записях</button>.</span>
              </article>`
           : ""
       }

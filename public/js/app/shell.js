@@ -43,6 +43,8 @@ window.BooklyAppShell = (() => {
           pageTitle.textContent = SECTIONS[section].subtitle;
         }
 
+        // Раздел начинается сверху, даже если прошлый был прокручен.
+        window.scrollTo({ top: 0, behavior: "instant" });
         closeSidebar();
       });
     });
