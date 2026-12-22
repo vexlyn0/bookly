@@ -10,7 +10,8 @@ const config = require("../config");
 const { AUDIENCES } = require("./audiences");
 const { FEATURES } = require("./features");
 const { TOOLS } = require("./tools");
-const { findLegal, LEGAL_PATHS, CONTACTS } = require("./legal");
+const { findLegal, LEGAL_PATHS, CONTACTS, operatorParts } = require("./legal");
+const { REVIEWS, FIRST_SALONS_OFFER } = require("./reviews");
 const { versionAssets } = require("./assets");
 
 const LOGO_MARK =
@@ -45,6 +46,7 @@ function menu() {
     { label: "Студия", href: "/studiya" },
     { label: "Цены", href: "/#pricing" },
     { label: "Вопросы", href: "/#faq" },
+    { label: "Найти салон", href: "/salony" },
   ];
 }
 
@@ -118,6 +120,12 @@ function footerContacts() {
   return items.length ? `<nav class="footer__links footer__links--contacts" aria-label="Контакты">${items.join("")}</nav>` : "";
 }
 
+/** Кому платят за Pro: ИП или ТОО, ИИН/БИН и адрес. Не заполнено в contacts.js — строки нет. */
+function footerCompany() {
+  const parts = operatorParts();
+  return parts.length ? `<p class="footer__company">${escapeHtml(parts.join(" · "))}</p>` : "";
+}
+
 function renderFooter() {
   const audiences = AUDIENCES.map((a) => `<a href="/dlya/${a.slug}">${escapeHtml(a.menu)}</a>`).join("");
   const features = FEATURES.map((f) => `<a href="/vozmozhnosti/${f.slug}">${escapeHtml(f.menu)}</a>`).join("");
@@ -134,6 +142,7 @@ function renderFooter() {
         <a href="/#pricing">Цены</a>
         <a href="/#faq">Вопросы</a>
         <a href="/stati">Статьи</a>
+        <a href="/salony">Найти салон</a>
         <a href="/login">Войти</a>
       </nav>
       <nav class="footer__links footer__links--wide" aria-label="Возможности">
@@ -152,6 +161,7 @@ function renderFooter() {
           <a href="/privacy">Политика конфиденциальности</a>
           <a href="/terms">Пользовательское соглашение</a>
         </nav>
+        ${footerCompany()}
       </div>
     </div>
   </footer>`;
@@ -249,6 +259,7 @@ function renderHome(html) {
     html
       .replace("<!--SITE_HEADER-->", renderHeader("/"))
       .replace("<!--STUDIO_SECTION-->", require("./studio").renderStudioSection())
+      .replace("<!--REVIEWS_SECTION-->", renderReviews())
       .replace("<!--SITE_FOOTER-->", renderFooter())
       .replace("</head>", `  ${homeSchema(html)}\n</head>`)
   );
@@ -352,9 +363,104 @@ function renderCta() {
     </section>`;
 }
 
+/** Первое сообщение уже набрано: салону остаётся отправить его и приложить прайс. */
+const FIRST_SALON_MESSAGE = "Здравствуйте! Хочу подключить салон к Jazyl, помогите настроить запись.";
+
+/** Предложение первым салонам: пока нет отзывов, стоит на их месте (выключается в reviews.js). */
+function renderFirstSalons() {
+  const text = encodeURIComponent(FIRST_SALON_MESSAGE);
+  const chats = [
+    CONTACTS.whatsapp && [`https://wa.me/${CONTACTS.whatsapp.replace(/\D/g, "")}`, "Написать в WhatsApp"],
+    CONTACTS.telegram && [`https://t.me/${CONTACTS.telegram}`, "Написать в Telegram"],
+  ].filter(Boolean);
+  if (!FIRST_SALONS_OFFER || !chats.length) return "";
+
+  return `
+    <section class="section" id="setup">
+      <div class="container">
+        <div class="ticket ticket--side offer reveal">
+          <div class="ticket__main offer__main">
+            <h2 class="section__title">Первым салонам настроим запись бесплатно</h2>
+            <p class="section__subtitle">Пришлите фото прайса, имена мастеров и их рабочие дни. Мы сами заполним кабинет, а вы получите готовую ссылку для Instagram и 2ГИС.</p>
+            <div class="cta__actions">
+              ${chats
+                .map(([href, label], i) => `<a class="btn ${i ? "btn--light" : "btn--primary"} btn--lg" href="${escapeHtml(href)}?text=${text}" target="_blank" rel="noopener">${label}</a>`)
+                .join("")}
+            </div>
+            <p class="offer__note">Мы только начинаем, поэтому взамен просим честный отзыв.</p>
+          </div>
+          <div class="ticket__stub offer__chat" aria-hidden="true">
+            <div class="offer__msg offer__msg--out">
+              <div class="offer__sheet">
+                <p class="offer__row"><span>Маникюр</span><span><s>5 000</s>6 000</span></p>
+                <p class="offer__row"><span>Педикюр</span><span>8 000</span></p>
+                <p class="offer__row"><span>Брови</span><span>3 500</span></p>
+              </div>
+              <p class="offer__text">Вот наш прайс</p>
+            </div>
+            <div class="offer__msg">
+              <p>Готово! Ваша ссылка на запись:</p>
+              <span class="offer__link">${escapeHtml(bookingHost())}/book/<wbr>vash-salon</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+/** Отзывы мастеров на главной. Только настоящие, из reviews.js. */
+function renderReviews(reviews = REVIEWS) {
+  if (!reviews.length) return renderFirstSalons();
+  return `
+    <section class="section" id="reviews">
+      <div class="container">
+        <div class="section__header">
+          <p class="eyebrow reveal">Отзывы</p>
+          <h2 class="section__title reveal">Мастера, которые уже работают с Jazyl</h2>
+        </div>
+        <div class="reviews">
+          ${reviews
+            .map(
+              (review) => `
+          <figure class="ticket review reveal">
+            <blockquote class="ticket__main review__quote">${escapeHtml(review.quote)}</blockquote>
+            <figcaption class="ticket__stub review__author">
+              <img class="review__photo" src="${escapeHtml(review.photo)}" alt="" width="56" height="56" loading="lazy">
+              <div>
+                <b>${escapeHtml(review.name)}</b>
+                <p class="review__role">${escapeHtml(review.role)}</p>
+                ${review.link ? `<a class="review__link" href="${escapeHtml(review.link)}" target="_blank" rel="noopener">Страница мастера →</a>` : ""}
+              </div>
+            </figcaption>
+          </figure>`
+            )
+            .join("")}
+        </div>
+      </div>
+    </section>`;
+}
+
+/** Подпись под макетом: это пример, а живую страницу записи можно открыть и попробовать. */
+const EXAMPLE_CAPTION = {
+  booking:
+    "Пример: салон вымышленный, услуги и цены задаёте вы<br>" +
+    '<a href="/book/demo" target="_blank" rel="noopener">Попробовать живую страницу записи →</a>',
+  telegram: "Пример сообщения в Telegram",
+  list: "Упрощённый пример экрана",
+};
+
+function renderExampleCaption(type) {
+  return `<p class="page-hero__caption">${EXAMPLE_CAPTION[type]}</p>`;
+}
+
 // ---------------------------------------------------------------------------
 // «Кому подойдёт»
 // ---------------------------------------------------------------------------
+
+/** Адрес страниц записи без «https://» — виден в примерах. Берём из настроек, чтобы не показать чужой домен. */
+function bookingHost() {
+  return (config.publicUrl || "https://app.vibesales.kz").replace(/^https?:\/\//, "");
+}
 
 /** Пример страницы записи в цвете салона — как его увидит клиент. */
 function renderDemo(demo) {
@@ -368,7 +474,7 @@ function renderDemo(demo) {
   const slots = ["10:00", "11:45", demo.time, "17:00"];
   return `
     <div class="demo-book" aria-label="Пример страницы записи">
-      <p class="demo-book__url">jazyl.kz/book/…</p>
+      <p class="demo-book__url">${escapeHtml(bookingHost())}/book/…</p>
       <p class="demo-book__name">${escapeHtml(demo.name)}</p>
       <p class="demo-book__sub">${escapeHtml(demo.sub)}</p>
       <p class="demo-book__label">Услуга</p>
@@ -419,7 +525,7 @@ function renderAudience(audience) {
         </div>
         <div class="page-hero__demo">
           ${renderDemo(audience.demo)}
-          <p class="page-hero__caption">Пример страницы записи · услуги и цены задаёт мастер</p>
+          ${renderExampleCaption("booking")}
         </div>
       </div>
     </section>
@@ -561,6 +667,7 @@ function renderFeature(feature) {
         </div>
         <div class="page-hero__demo">
           ${renderVisual(feature.visual)}
+          ${renderExampleCaption(feature.visual.type)}
         </div>
       </div>
     </section>
@@ -672,6 +779,7 @@ function sitePaths() {
     ...AUDIENCES.map((a) => `/dlya/${a.slug}`),
     ...require("./studio").studioPaths(),
     ...require("./articles").articlePaths(),
+    "/salony",
     ...LEGAL_PATHS,
   ];
 }

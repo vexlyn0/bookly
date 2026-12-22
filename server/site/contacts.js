@@ -7,9 +7,10 @@
  */
 
 module.exports = {
-  // Почта поддержки — сюда пишут по вопросам персональных данных. Например: "support@jazyl.kz"
+  // Почта поддержки — сюда пишут по вопросам персональных данных. Например: "support@vibesales.kz"
+  // (не @jazyl.kz: этот домен чужой, письма уйдут не нам)
   email: "",
-  // Instagram без @. Например: "jazyl.kz"
+  // Instagram без @. Например: "imya_akkaunta"
   instagram: "",
   // WhatsApp в формате +7 XXX XXX XX XX
   whatsapp: "+7 707 497 68 16",

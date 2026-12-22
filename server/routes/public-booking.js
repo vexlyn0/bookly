@@ -16,6 +16,7 @@ const {
 const { bookingCreateLimiter } = require("../middleware/booking-rate-limit");
 const clientManage = require("../lib/client-manage-service");
 const phoneVerification = require("../lib/phone-verification-service");
+const { searchSalons } = require("../lib/salon-catalog-service");
 
 const rateLimit = require("express-rate-limit");
 const config = require("../config");
@@ -102,6 +103,15 @@ function sendError(res, error) {
     message,
   });
 }
+
+/** Поиск салонов для страницы /salony: ?q=маникюр&city=almaty&type=nail_studio&offset=24 */
+router.get("/salons", async (req, res) => {
+  try {
+    return res.json({ ok: true, ...(await searchSalons(req.query)) });
+  } catch (error) {
+    return sendError(res, error);
+  }
+});
 
 router.get("/organizations/:slug", async (req, res) => {
   try {

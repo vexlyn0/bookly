@@ -9,6 +9,7 @@ const config = require("../config");
 const site = require("../site/render");
 const studio = require("../site/studio");
 const blog = require("../site/blog");
+const salons = require("../site/salons");
 
 const router = express.Router();
 
@@ -62,6 +63,10 @@ router.get("/stati/:slug", (req, res, next) => {
   const article = blog.findArticle(req.params.slug);
   if (!article) return next();
   res.type("html").send(blog.renderArticle(article));
+});
+
+router.get(salons.SALONS_PATH, (req, res) => {
+  res.type("html").send(salons.renderSalonsPage());
 });
 
 // Старые адреса «Инструментов» → Студия (ссылки уже могли разойтись)

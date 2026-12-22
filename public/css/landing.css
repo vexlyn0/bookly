@@ -432,6 +432,40 @@ p {
   background: repeating-linear-gradient(90deg, var(--ticket-perf) 0 8px, transparent 8px 15px);
 }
 
+/* Талон боком: корешок справа, вырубка сверху и снизу. На узком экране он обычный */
+@media (min-width: 769px) {
+  .ticket--side {
+    flex-direction: row;
+  }
+
+  .ticket--side .ticket__main {
+    flex: 1;
+    border-radius: 18px 0 0 18px;
+    -webkit-mask: radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    mask: radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+
+  .ticket--side .ticket__stub {
+    border-radius: 0 18px 18px 0;
+    -webkit-mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+
+  .ticket--side .ticket__stub::before {
+    top: calc(var(--notch) + 6px);
+    right: auto;
+    bottom: calc(var(--notch) + 6px);
+    left: 0;
+    width: 2px;
+    height: auto;
+    background: repeating-linear-gradient(180deg, var(--ticket-perf) 0 8px, transparent 8px 15px);
+  }
+}
+
 .stamp {
   display: inline-block;
   padding: 6px 9px;
@@ -727,6 +761,13 @@ p {
   color: var(--violet-sub);
   font-size: 14px;
   text-align: center;
+}
+
+.hero__caption a {
+  display: block;
+  margin-top: 4px;
+  color: #fff;
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1195,6 +1236,163 @@ a.pricelist__row:hover h3 {
 }
 
 /* ---------------------------------------------------------------------------
+ * Отзывы — талоны: слова мастера сверху, кто сказал — на корешке
+ * ------------------------------------------------------------------------- */
+
+.reviews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 340px));
+  gap: 28px;
+}
+
+.review {
+  margin: 0;
+}
+
+.review__quote {
+  flex: 1;
+  margin: 0;
+  padding: 26px 26px 24px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.review__author {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 120px; /* перфорация на одной линии, даже если у кого-то нет ссылки */
+  padding: 22px 26px 24px;
+}
+
+.review__photo {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.review__role {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.review__link {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------
+ * Предложение первым салонам: стоит на месте отзывов, пока их нет.
+ * На корешке переписка — видно, что нужно от салона и что он получит.
+ * ------------------------------------------------------------------------- */
+
+.offer__main {
+  padding: 28px 24px 30px;
+}
+
+/* Обычный перенос вместо выравнивания строк, а размер такой, чтобы и на телефоне
+   «Первым салонам» и «настроим запись» помещались в строку */
+.offer .section__title {
+  font-size: clamp(22px, 6.9vw, 46px);
+  text-wrap: wrap;
+}
+
+.offer__note {
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.offer__chat {
+  --ticket-bg: var(--violet);
+  --ticket-perf: rgba(255, 255, 255, 0.45);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 30px 24px 32px;
+}
+
+.offer__msg {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 10px 14px 12px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--card);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.offer__msg--out {
+  align-self: flex-end;
+  width: min(290px, 100%);
+  padding: 10px 10px 12px;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--mint);
+}
+
+/* Фото прайса: тот же лист в клетку с красным полем, что и в «Одном дне мастера» */
+.offer__sheet {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 18px 16px 18px 34px;
+  border-radius: 10px;
+  background-color: var(--paper);
+  background-image: linear-gradient(90deg, transparent 20px, var(--paper-margin) 20px 21.5px, transparent 21.5px),
+    linear-gradient(var(--paper-rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-rule) 1px, transparent 1px);
+  background-size: 100% 100%, 14px 14px, 14px 14px;
+}
+
+.offer__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.offer__row s {
+  margin-right: 6px;
+  color: var(--dim);
+  font-weight: 400;
+  text-decoration-color: var(--paper-margin);
+  text-decoration-thickness: 2px;
+}
+
+.offer__msg--out .offer__text {
+  padding: 0 4px;
+}
+
+.offer__link {
+  display: block;
+  color: var(--violet);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 769px) {
+  .offer__main {
+    padding: 44px clamp(28px, 3.6vw, 44px) 46px;
+  }
+
+  .offer .section__title {
+    font-size: clamp(28px, 3.9vw, 46px);
+  }
+
+  .offer__chat {
+    flex: 0 0 max(38%, 312px);
+    padding: 40px clamp(24px, 3vw, 36px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * Цены — два талона на мятной полосе
  * ------------------------------------------------------------------------- */
 
@@ -1626,8 +1824,9 @@ main:has(> .cta:last-child) + .footer {
   }
 }
 
-/* Меню прячется в «бургер» раньше, чем пункты перестают помещаться в строку */
-@media (max-width: 1080px) {
+/* Меню прячется в «бургер» раньше, чем пункты перестают помещаться в строку.
+   Та же граница — в site.css (выпадающие списки меню). */
+@media (max-width: 1160px) {
   .header__inner {
     gap: 12px;
   }

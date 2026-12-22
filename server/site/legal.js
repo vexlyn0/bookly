@@ -8,7 +8,7 @@
 
 const CONTACTS = require("./contacts");
 
-const UPDATED = "25 октября 2026 г.";
+const UPDATED = { "/privacy": "22 декабря 2026 г.", "/terms": "25 октября 2026 г." };
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -18,9 +18,14 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;");
 }
 
+/** Кто оказывает услугу: [«ИП …», «ИИН/БИН …», «г. Алматы»] — только заполненное в contacts.js. */
+function operatorParts() {
+  return [CONTACTS.operator, CONTACTS.bin && `ИИН/БИН ${CONTACTS.bin}`, CONTACTS.address].filter(Boolean);
+}
+
 /** «ИП …, ИИН …, г. Алматы» или «владелец сервиса Jazyl». */
 function operatorText() {
-  const parts = [CONTACTS.operator, CONTACTS.bin && `ИИН/БИН ${CONTACTS.bin}`, CONTACTS.address].filter(Boolean);
+  const parts = operatorParts();
   return parts.length ? escapeHtml(parts.join(", ")) : "владелец сервиса Jazyl";
 }
 
@@ -99,6 +104,7 @@ function privacy() {
         "6. Кому передаются данные",
         `${list([
           "<b>Салону</b>, в который вы записались, — его владельцу и мастеру.",
+          "<b>Посетителям сайта</b> видны данные самого салона, если владелец включил показ в <a href=\"/salony\">поиске салонов</a>: название, вид услуг, город, адрес, логотип и список услуг. Телефона, мастеров и клиентов там нет. Выключить показ можно в кабинете в любой момент.",
           "<b>Поставщикам инфраструктуры</b>, без которых Сервис не работает: облачная база данных и авторизация (Supabase), хостинг сайта (Render), Telegram — для уведомлений, Google — если вы входите через Google, сервис отправки писем, Яндекс Метрика — см. ниже.",
           "<b>Государственным органам</b> — только в случаях, прямо предусмотренных законом.",
         ])}
@@ -241,7 +247,7 @@ function findLegal(pathname) {
   const page = Object.values(PAGES)
     .map((build) => build())
     .find((p) => p.path === pathname);
-  return page ? { ...page, updated: UPDATED } : null;
+  return page ? { ...page, updated: UPDATED[page.path] } : null;
 }
 
-module.exports = { findLegal, LEGAL_PATHS: ["/privacy", "/terms"], CONTACTS };
+module.exports = { findLegal, LEGAL_PATHS: ["/privacy", "/terms"], CONTACTS, operatorParts };

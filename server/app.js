@@ -31,8 +31,9 @@ app.use((req, res, next) => {
 app.use(require("./middleware/canonical-host"));
 
 // API с других сайтов из браузера — только со своих адресов (приложение, сайт, локальный запуск).
+// Сайт открывается и с www — это тот же сайт.
 const ALLOWED_ORIGINS = new Set(
-  [config.publicUrl, config.siteUrl, process.env.RENDER_EXTERNAL_URL]
+  [config.publicUrl, config.siteUrl, config.siteUrl.replace("://", "://www."), process.env.RENDER_EXTERNAL_URL]
     .map((url) => {
       try {
         return new URL(url).origin;

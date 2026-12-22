@@ -16,11 +16,14 @@ const APP_URL = (process.env.APP_URL || "https://app.vibesales.kz").replace(/\/+
 
 const config = require("../server/config");
 
-// canonical и sitemap должны указывать на сайт, а не на Render (после загрузки .env, который мог задать свой адрес)
-config.publicUrl = SITE_URL;
+// После загрузки .env, который мог задать свои адреса: canonical и sitemap указывают на сайт,
+// адрес страницы записи в примерах — на приложение.
+config.siteUrl = SITE_URL;
+config.publicUrl = APP_URL;
 const site = require("../server/site/render");
 const studio = require("../server/site/studio");
 const blog = require("../server/site/blog");
+const salons = require("../server/site/salons");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "dist", "landing");
@@ -29,8 +32,9 @@ const OUT = path.join(ROOT, "dist", "landing");
 const APP_PATHS = ["register", "login", "app", "onboarding", "admin", "book", "b", "forgot-password", "reset-password"];
 const appLink = new RegExp(`(href=["']|location\\.replace\\(\`)/(${APP_PATHS.join("|")})(?=[/"'?#\`$])`, "g");
 
+/** Ссылки на приложение и адрес API для поиска салонов — на Render. */
 function toApp(text) {
-  return text.replace(appLink, `$1${APP_URL}/$2`);
+  return text.replace(appLink, `$1${APP_URL}/$2`).replace(/data-app=""/g, `data-app="${APP_URL}"`);
 }
 
 function write(relPath, content) {
@@ -47,6 +51,7 @@ function renderPath(p) {
   if (p === "/") {
     return site.renderHome(fs.readFileSync(path.join(config.publicDir, "index.html"), "utf8"));
   }
+  if (p === salons.SALONS_PATH) return salons.renderSalonsPage();
   const [, section, slug, variant] = p.split("/");
   if (section === "vozmozhnosti") return site.renderFeature(site.findFeature(slug));
   if (section === "dlya") return site.renderAudience(site.findAudience(slug));
@@ -70,7 +75,7 @@ copyDir("css");
 copyDir("img");
 copyDir(path.join("js", "tools"));
 copyDir(path.join("js", "vendor"));
-for (const file of ["config.js", "site.js", "landing-i18n.js", "metrika.js"]) copyDir(path.join("js", file));
+for (const file of ["config.js", "site.js", "salons.js", "landing-i18n.js", "metrika.js"]) copyDir(path.join("js", file));
 write(path.join("js", "landing.js"), toApp(fs.readFileSync(path.join(config.publicDir, "js", "landing.js"), "utf8")));
 for (const file of ["favicon.svg", "favicon.ico", "favicon-48.png", "favicon-32.png", "apple-touch-icon.png", "icon-512.png", "og-image.png", "site.webmanifest"]) copyDir(file);
 

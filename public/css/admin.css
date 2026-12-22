@@ -2399,6 +2399,22 @@
   white-space: pre-wrap;
 }
 
+/* Поиск салонов (раздел «Онлайн-запись») */
+.catalog {
+  margin-top: var(--space-4);
+}
+
+.catalog a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.catalog-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
 /* Чёрный список (раздел «Онлайн-запись») */
 .blacklist {
   margin-top: var(--space-4);

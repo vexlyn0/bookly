@@ -469,6 +469,27 @@
               </div>
             </div>
 
+            <!-- Показывает public/js/catalog/ui.js, когда загрузит настройки -->
+            <div class="public-booking-link-card catalog" id="catalog-card" hidden>
+              <h3 class="public-booking-link-card__title">Поиск салонов</h3>
+              <p class="blacklist__text">Клиенты найдут вас на <a href="/salony" target="_blank" rel="noopener">нашем сайте</a> по названию, услуге и городу. Там видны название, город, адрес, логотип и услуги, телефона нет.</p>
+              <form class="catalog-form" id="catalog-form" novalidate>
+                <label class="field">
+                  <span class="field__label">Город</span>
+                  <select class="field__select" name="city"></select>
+                  <span class="field__hint">Нет вашего города? Напишите нам, добавим.</span>
+                </label>
+                <label class="field field--checkbox">
+                  <input type="checkbox" name="catalog_visible">
+                  <span>Показывать салон в поиске</span>
+                </label>
+                <p class="alert alert--error" id="catalog-error" role="alert" hidden></p>
+                <p class="alert alert--success" id="catalog-success" role="status" hidden></p>
+                <button class="btn btn--outline btn--sm" type="submit" id="catalog-submit">Сохранить</button>
+              </form>
+              <p class="blacklist__text blacklist__text--muted">Нужны включённая онлайн-запись, хотя бы одна услуга и мастер. Принимаете дома? В поле «Адрес» можно указать только район.</p>
+            </div>
+
             <div class="public-booking-link-card blacklist">
               <h3 class="public-booking-link-card__title">Чёрный список</h3>
               <p class="blacklist__text">С этих номеров нельзя записаться онлайн. Клиент увидит «свяжитесь с салоном по телефону».</p>
@@ -1259,6 +1280,7 @@
   <script src="/js/profile-media/ui.js"></script>
   <script src="/js/public-settings/ui.js"></script>
   <script src="/js/blacklist/ui.js"></script>
+  <script src="/js/catalog/ui.js"></script>
   <script src="/js/owner-telegram/ui.js"></script>
   <script src="/js/subscription/client.js"></script>
   <script src="/js/billing/client.js"></script>
