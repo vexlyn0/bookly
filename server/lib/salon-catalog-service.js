@@ -13,6 +13,8 @@ const CACHE_MS = 60 * 1000;
 const PAGE_SIZE = 24;
 const MAX_QUERY = 80;
 const DEFAULT_BRAND_COLOR = "#534AB7";
+/** Вымышленный салон для пробной записи: в списке он всегда ниже настоящих. */
+const DEMO_SLUG = "demo";
 
 // ---------------------------------------------------------------------------
 // Сравнение слов
@@ -89,11 +91,13 @@ function prepareSalon(row) {
   };
 }
 
+const isDemo = (salon) => Number(salon.card.slug === DEMO_SLUG);
+
 function prepareCatalog(rows) {
   return (rows || [])
     .map(prepareSalon)
     .filter(Boolean)
-    .sort((a, b) => a.card.name.localeCompare(b.card.name, "ru"));
+    .sort((a, b) => isDemo(a) - isDemo(b) || a.card.name.localeCompare(b.card.name, "ru"));
 }
 
 /** Города и виды услуг, которые в каталоге правда есть, — чтобы фильтр не вёл в пустоту. */

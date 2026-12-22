@@ -1180,6 +1180,19 @@ select.finder__input {
   font-size: 14px;
 }
 
+/* Демо-салон: штамп прижат к правому краю, под услугами сказано, что он вымышленный */
+.salon-card__stamp {
+  flex: none;
+  align-self: flex-start;
+  margin-left: auto;
+}
+
+.salon-card__note {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
 .salon-card__stub {
   display: flex;
   justify-content: space-between;

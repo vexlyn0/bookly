@@ -36,7 +36,7 @@
     <!-- Первый экран: фиолетовая афиша и талон записи -->
     <section class="hero" id="hero">
       <div class="container hero__inner">
-        <div>
+        <div class="hero__main">
           <p class="pill"><span class="pill__dot"></span>Онлайн-запись для салонов Казахстана · 0&nbsp;₸ до 5 мастеров</p>
 
           <h1 class="hero__title">
@@ -54,6 +54,17 @@
           </div>
           <p class="hero__note">Без карты · настройка за 10 минут · клиенту не нужно ничего скачивать</p>
         </div>
+
+        <!-- Для клиентов: ищет страница /salony, сюда вынесена только строка -->
+        <form class="ticket ticket--side finder" action="/salony" method="get" role="search">
+          <div class="ticket__main">
+            <label class="finder__field">
+              <span class="finder__label">Ищете, куда записаться?</span>
+              <input class="finder__input" type="search" name="q" maxlength="80" autocomplete="off" placeholder="Услуга, салон или город">
+            </label>
+          </div>
+          <button class="ticket__stub finder__submit" type="submit">Найти</button>
+        </form>
 
         <figure class="hero__ticket" aria-label="Пример записи: клиент выбрал время сам">
           <div class="sticker"><span><b>0 ₸</b>навсегда</span></div>

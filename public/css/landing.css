@@ -597,12 +597,55 @@ p {
   font-size: 12.5px;
 }
 
-.hero__ticket {
-  position: relative;
-  margin: 0;
+.hero__ticket,
+.hero .finder {
   max-width: 400px;
   justify-self: end;
   width: 100%;
+}
+
+.hero__ticket {
+  position: relative;
+  margin: 0;
+}
+
+/* Поиск для клиентов: талон со страницы /salony, на фиолетовом фоне корешок тёмный */
+.hero .finder {
+  --ticket-shadow: var(--violet-deep);
+  margin-top: 0;
+}
+
+.hero .finder__field {
+  padding: 14px 20px 10px;
+}
+
+.hero .finder__input {
+  font-size: 16px; /* мельче нельзя: iPhone приблизит страницу при вводе */
+}
+
+.hero .finder__submit {
+  --ticket-bg: var(--ink);
+  padding: 18px 24px;
+  font-size: 16px;
+}
+
+.hero .finder__submit:hover {
+  --ticket-bg: var(--graphite);
+}
+
+/* Справа две строки: поиск прижат к примеру записи, вместе они стоят посередине */
+@media (min-width: 961px) {
+  .hero__main {
+    grid-row: span 2;
+  }
+
+  .hero .finder {
+    align-self: end;
+  }
+
+  .hero__ticket {
+    align-self: start;
+  }
 }
 
 /* Стопка записей: все в одной ячейке сетки, высота — по самой высокой */
@@ -1785,7 +1828,8 @@ main:has(> .cta:last-child) + .footer {
     gap: 48px;
   }
 
-  .hero__ticket {
+  .hero__ticket,
+  .hero .finder {
     justify-self: start;
     max-width: 380px;
   }

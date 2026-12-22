@@ -11,6 +11,8 @@
 
   /** Пусто — API на этом же адресе; на сайте сборка подставляет сюда адрес приложения. */
   const APP = root.dataset.app;
+  /** Этот салон вымышленный: на нём пробуют запись. На карточке это видно сразу. */
+  const DEMO = "demo";
   const TYPING_PAUSE = 300;
   /** Быстрый ответ показываем сразу, без мигания заглушек; дольше — видно, что идёт загрузка. */
   const LOADING_AFTER = 200;
@@ -85,6 +87,7 @@
   }
 
   function card(salon) {
+    const isDemo = salon.slug === DEMO;
     const link = el("a", "ticket salon-card");
     link.href = `${APP}/book/${encodeURIComponent(salon.slug)}`;
 
@@ -92,12 +95,15 @@
     title.append(el("span", "salon-card__type", salon.type_label), el("b", "salon-card__name", salon.name));
     const head = el("span", "salon-card__head");
     head.append(avatar(salon), title);
+    if (isDemo) head.append(el("span", "stamp salon-card__stamp", "Демо"));
 
     const main = el("span", "ticket__main salon-card__main");
     main.append(head, el("span", "salon-card__place", salon.place));
     if (salon.services.length) main.append(el("span", "salon-card__services", salon.services.join(" · ")));
 
-    const stub = el("span", "ticket__stub salon-card__stub", "Записаться");
+    if (isDemo) main.append(el("span", "salon-card__note", "Вымышленный салон для пробной записи"));
+
+    const stub = el("span", "ticket__stub salon-card__stub", isDemo ? "Попробовать" : "Записаться");
     const arrow = el("span", "btn__arrow", "→");
     arrow.setAttribute("aria-hidden", "true");
     stub.append(arrow);
@@ -121,7 +127,7 @@
 
   function demoLink() {
     const link = el("a", "btn btn--light", "Открыть демо-салон");
-    link.href = `${APP}/book/demo`;
+    link.href = `${APP}/book/${DEMO}`;
     return link;
   }
 
@@ -230,6 +236,12 @@
     load();
   }
 
+  /** На телефоне список начинается ниже экрана, и кажется, что поиск не сработал: подвигаем страницу. */
+  function showResults(behavior) {
+    const visible = window.innerHeight - list.getBoundingClientRect().top;
+    if (visible < 120) form.scrollIntoView({ behavior, block: "start" });
+  }
+
   function resetSearch() {
     query.value = city.value = "";
     state.city = state.type = "";
@@ -249,6 +261,7 @@
     event.preventDefault();
     query.blur(); // на телефоне прячет клавиатуру, чтобы были видны результаты
     search();
+    showResults();
   });
   types.addEventListener("click", (event) => {
     const chip = event.target.closest("[data-type]");
@@ -264,4 +277,5 @@
   state.city = fromUrl.get("city") || "";
   state.type = fromUrl.get("type") || "";
   load();
+  if (hasFilters()) showResults("instant"); // пришли с поиском с главной или по ссылке
 })();

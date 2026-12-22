@@ -105,6 +105,9 @@
       "Сілтемені Instagram немесе 2ГИС-ке қойыңыз — клиенттер шебер мен бос уақытты өздері таңдайды, тіпті түнде де. Шебер жазылу туралы Telegram-нан біледі, ал сіз «ертең бос уақыт бар ма?» деген сұрақтарға жауап бермейсіз.",
     "Как это работает →": "Қалай жұмыс істейді →",
     "Без карты · настройка за 10 минут · клиенту не нужно ничего скачивать": "Картасыз · 10 минутта баптау · клиентке ештеңе жүктеудің қажеті жоқ",
+    "Ищете, куда записаться?": "Салон іздеп жүрсіз бе?",
+    "Услуга, салон или город": "Қызмет, салон немесе қала",
+    "Найти": "Табу",
 
     // Для кого
     "Барбершопы": "Барбершоптар",
@@ -276,6 +279,7 @@
   const normalize = (text) => text.replace(/\s+/g, " ").trim();
 
   const originalText = new Map(); // текстовый узел → русский текст
+  const originalHint = new Map(); // поле → русская подсказка (placeholder)
   const originalHtml = new Map(); // элемент → русская разметка
   const originalMeta = {};
 
@@ -285,6 +289,9 @@
       if (node.parentElement?.closest("script, .lang-switch")) continue;
       if (TEXT_KK[normalize(node.nodeValue)]) originalText.set(node, node.nodeValue);
     }
+    document.querySelectorAll("[placeholder]").forEach((el) => {
+      if (TEXT_KK[el.placeholder]) originalHint.set(el, el.placeholder);
+    });
     Object.keys(HTML_KK).forEach((selector) => {
       const el = document.querySelector(selector);
       if (el) originalHtml.set(el, el.innerHTML);
@@ -320,6 +327,8 @@
       const trail = ru.match(/\s*$/)[0];
       node.nodeValue = lead + TEXT_KK[normalize(ru)] + trail;
     });
+
+    originalHint.forEach((ru, el) => (el.placeholder = kk ? TEXT_KK[ru] : ru));
 
     originalHtml.forEach((ru, el) => {
       const selector = Object.keys(HTML_KK).find((key) => el.matches(key));

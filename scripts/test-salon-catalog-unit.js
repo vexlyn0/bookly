@@ -87,6 +87,13 @@ async function run(name, fn) {
     assert.deepStrictEqual(find({ q: "маникюр" }), ["dana", "aru"]);
   });
 
+  await run("демо-салон вымышленный, поэтому он ниже настоящих", () => {
+    const demo = { ...ROWS[0], slug: "demo", name: "AAA" };
+    const slugs = searchCatalog(prepareCatalog([demo, ...ROWS])).salons.map((salon) => salon.slug);
+    assert.strictEqual(slugs.length, ROWS.length + 1);
+    assert.strictEqual(slugs.at(-1), "demo");
+  });
+
   await run("фильтры: город, вид, неизвестные значения", () => {
     assert.deepStrictEqual(find({ city: "almaty" }).sort(), ["aru", "borodach"]);
     assert.deepStrictEqual(find({ city: "almaty", type: "barbershop" }), ["borodach"]);
